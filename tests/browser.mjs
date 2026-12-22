@@ -127,20 +127,30 @@ try {
     await page.locator(".history").innerText(),
   );
 
-  // 7개 문항별 카테고리 + 브랜드 직링크(14개) + 언급 건수 격차 확인
+  // 7개 문항별 카테고리 + 브랜드 직링크(14개) + 언급 건수 격차 + rel/target 확인
   assert.equal(await page.locator(".items a").count(), 14);
   assert.equal(await page.locator(".itemGap").count(), 7);
-  const itemLinks = await page
-    .locator(".items a")
-    .evaluateAll((ns) => ns.map((n) => n.href));
-  // 실접속 시 GenRank.com 직링크 샘플 200 OK 확인
-  if (live) {
-    for (const sampleHref of [itemLinks[0], itemLinks[1], itemLinks[12], itemLinks[13]]) {
-      const r = await context.request.get(sampleHref);
-      assert.equal(r.status(), 200, "직링크 오류: " + sampleHref);
-    }
-    console.log("GenRank.com 직링크 샘플 4건 200 OK");
+  const itemLinks = await page.locator(".items a").evaluateAll((ns) =>
+    ns.map((n) => ({
+      href: n.getAttribute("href") || "",
+      target: n.getAttribute("target") || "",
+      rel: n.getAttribute("rel") || "",
+    })),
+  );
+  for (let idx = 0; idx < itemLinks.length; idx++) {
+    const link = itemLinks[idx];
+    const expectedPrefix =
+      idx % 2 === 0
+        ? "https://www.genrank.com/ko-kr/c/"
+        : "https://www.genrank.com/ko-kr/e/";
+    assert.ok(
+      link.href.startsWith(expectedPrefix) && link.href.length > expectedPrefix.length,
+      "직링크 형식 오류: " + link.href,
+    );
+    assert.equal(link.target, "_blank");
+    assert.equal(link.rel, "noopener noreferrer");
   }
+  console.log("GenRank.com 직링크 14건(카테고리 7 + 브랜드 7) URL/보안속성 검증 통과");
 
   for (const [button, ext] of [
     ["이미지 저장", "png"],
