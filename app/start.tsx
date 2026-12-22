@@ -26,6 +26,7 @@ export async function Start({
       <Test
         quiz={data.quiz}
         fallbackReason={data.fallbackReason}
+        retryAt={data.retryAt}
         first={first}
         skipIntro={skipIntro}
       />

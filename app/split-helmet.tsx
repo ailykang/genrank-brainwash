@@ -24,9 +24,11 @@ export function SplitHelmet({
   onOpen,
   children,
   weekLabel,
+  hasProof,
 }: {
   skip?: boolean;
   weekLabel: string;
+  hasProof: boolean;
   onOpen?: () => void;
   children: React.ReactNode;
 }) {
@@ -134,7 +136,9 @@ export function SplitHelmet({
         window.scrollTo(0, 0);
         openNow();
       } else if (delta > 0) {
-        setProgress((prev) => Math.max(prev, Math.min(0.49, delta / VISUAL_RANGE)));
+        setProgress((prev) =>
+          Math.max(prev, Math.min(0.49, delta / VISUAL_RANGE)),
+        );
       }
     };
 
@@ -203,7 +207,8 @@ export function SplitHelmet({
     fontSize: "clamp(30px, 5.2vw, 72px)",
     fontWeight: 700,
     letterSpacing: "0.08em",
-    background: "linear-gradient(180deg, #f7f3ea 0%, #e6c98a 50%, #b8925a 100%)",
+    background:
+      "linear-gradient(180deg, #f7f3ea 0%, #e6c98a 50%, #b8925a 100%)",
     WebkitBackgroundClip: "text",
     backgroundClip: "text",
     color: "transparent",
@@ -220,12 +225,13 @@ export function SplitHelmet({
     : {
         opacity: Number(Math.max(0, 1 - ratio * 1.8).toFixed(3)),
       };
-  const pageStyle = opened || !mounted
-    ? undefined
-    : {
-        transform: `scale(${(0.96 + 0.04 * ratio).toFixed(3)})`,
-        opacity: Number((0.18 + 0.82 * ratio).toFixed(3)),
-      };
+  const pageStyle =
+    opened || !mounted
+      ? undefined
+      : {
+          transform: `scale(${(0.96 + 0.04 * ratio).toFixed(3)})`,
+          opacity: Number((0.18 + 0.82 * ratio).toFixed(3)),
+        };
 
   return (
     <>
@@ -237,7 +243,9 @@ export function SplitHelmet({
         {children}
       </div>
 
-      <noscript><style>{".helmetCurtain { display: none }"}</style></noscript>
+      <noscript>
+        <style>{".helmetCurtain { display: none }"}</style>
+      </noscript>
       {!skip && (
         <div
           className={"helmetCurtain" + (opened ? " isOpen" : "")}
@@ -249,11 +257,7 @@ export function SplitHelmet({
           }}
         >
           {/* 좌반쪽 풀스크린 패널: 3D 브러시드 실버 크롬 아머 (AI) */}
-          <div
-            className="helmetPanel left"
-            style={leftStyle}
-            onClick={openNow}
-          >
+          <div className="helmetPanel left" style={leftStyle} onClick={openNow}>
             <img
               src="/helmet-left.png"
               alt=""
@@ -292,18 +296,19 @@ export function SplitHelmet({
           </p>
 
           {/* 중앙 분할선 */}
-          {opened && !done && <Pulse/>}
+          {opened && !done && <Pulse />}
           <span className="helmetSeam" style={fadeStyle} aria-hidden="true" />
 
           <div className="helmetCaption" style={fadeStyle}>
             <span>AI 취향 판독기　/　{weekLabel}</span>
-            <p>내 취향 7개, 어떤 질문에서 AI의 첫 추천이 됐을까?</p>
+            <p>
+              {hasProof
+                ? "내 취향 7개, 어떤 질문에서 AI의 첫 추천이 됐을까?"
+                : "내 취향 7개, 한 주 새 AI 추천 순위가 얼마나 바뀌었을까?"}
+            </p>
           </div>
           {/* 힌트는 건너뛰기 버튼 위로 한 칸 올린다 */}
-          <div
-            className="helmetDock"
-            style={{ ...fadeStyle, bottom: 84 }}
-          >
+          <div className="helmetDock" style={{ ...fadeStyle, bottom: 84 }}>
             <button
               type="button"
               className="helmetButton"

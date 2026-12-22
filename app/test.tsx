@@ -30,11 +30,13 @@ export function Test({
   first,
   skipIntro = false,
   fallbackReason,
+  retryAt,
 }: {
   quiz: Quiz;
   first: number;
   skipIntro?: boolean;
   fallbackReason?: FallbackReason;
+  retryAt?: number;
 }) {
   const [answers, setAnswers] = useState<Choice[]>([]);
   const [recap, setRecap] = useState("");
@@ -55,6 +57,9 @@ export function Test({
     }
   }, [quiz]);
   const n = answers.length;
+  const hasProof = quiz.choices.some((group) =>
+    group.some((pick) => pick.proof),
+  );
   const index = (first + n) % topics.length;
   const [, name, prompt] = topics[index];
   const heading = useRef<HTMLHeadingElement>(null);
@@ -75,6 +80,7 @@ export function Test({
     return (
       <Report
         fallbackReason={fallbackReason}
+        retryAt={retryAt}
         receipt={{
           week: quiz.week,
           models: quiz.models,
@@ -90,6 +96,7 @@ export function Test({
     <>
       <Dust />
       <SplitHelmet
+        hasProof={hasProof}
         weekLabel={weekName(quiz.week) + (fallbackReason ? " 저장본" : "")}
         skip={skipIntro || first > 0 || n > 0}
         onOpen={focusFirstQuestion}
@@ -97,6 +104,7 @@ export function Test({
         <Frame
           week={quiz.week}
           questionCount={quiz.questionCount}
+          hasProof={hasProof}
           saved={!!fallbackReason}
         >
           {recap && !n && (
@@ -104,7 +112,11 @@ export function Test({
               내 예측　{recap}
             </div>
           )}
-          <DataNote reason={fallbackReason} week={quiz.week} />
+          <DataNote
+            reason={fallbackReason}
+            week={quiz.week}
+            retryAt={retryAt}
+          />
           <div className="ticket quiz">
             <div className="quizHead">
               <b>
@@ -238,7 +250,15 @@ function gapLabel(p: Choice) {
 
 const watchKey = (week: string) => "taste.watch." + week;
 
-function DataNote({ reason, week }: { reason?: FallbackReason; week: string }) {
+function DataNote({
+  reason,
+  week,
+  retryAt,
+}: {
+  reason?: FallbackReason;
+  week: string;
+  retryAt?: number;
+}) {
   if (!reason) return null;
   const label = {
     slow: "응답이 늦어져",
@@ -248,7 +268,19 @@ function DataNote({ reason, week }: { reason?: FallbackReason; week: string }) {
   }[reason];
   return (
     <p className="dataNote" role="status">
-      {label} {weekName(week)} 저장본을 사용합니다. <a href="">다시 확인 ↻</a>
+      {label} {weekName(week)} 저장본을 사용합니다.{" "}
+      {retryAt ? (
+        <time dateTime={new Date(retryAt).toISOString()}>
+          {new Date(retryAt + 9 * 3600000)
+            .toISOString()
+            .slice(5, 16)
+            .replace("T", " ")
+            .replace("-", "/")}{" "}
+          (한국 시간) 이후 재조회
+        </time>
+      ) : (
+        <a href="">다시 확인 ↻</a>
+      )}
     </p>
   );
 }
@@ -480,10 +512,12 @@ export function Report({
   receipt,
   shared = false,
   fallbackReason,
+  retryAt,
 }: {
   receipt: Receipt;
   shared?: boolean;
   fallbackReason?: FallbackReason;
+  retryAt?: number;
 }) {
   const { week, picks, questionCount } = receipt;
   const archived = week < sunday();
@@ -560,6 +594,7 @@ export function Report({
     <Frame
       week={week}
       questionCount={questionCount}
+      hasProof={picks.some((pick) => pick.proof)}
       saved={!!fallbackReason}
       report
     >
@@ -572,7 +607,7 @@ export function Report({
           <Barcode />
         </div>
 
-        <DataNote reason={fallbackReason} week={week} />
+        <DataNote reason={fallbackReason} week={week} retryAt={retryAt} />
         <Discovery
           receipt={receipt}
           selected={selected}

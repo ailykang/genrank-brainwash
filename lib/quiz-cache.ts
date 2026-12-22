@@ -5,13 +5,34 @@ import { sunday, topics, validProof, type Quiz } from "./quiz";
 import bundled from "./quiz-fallback.json";
 
 const hour = 3600000;
+export class Quota extends Error {
+  constructor(readonly retryAt?: number) {
+    super("quota");
+  }
+
+  static async fromResponse(response: Response, now = Date.now()) {
+    const seconds = Number(response.headers.get("Retry-After"));
+    if (Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 32 * 86400)
+      return new Quota(now + seconds * 1000);
+    const body = await response.json().catch(() => null);
+    const at = Date.parse(body?.retry_at);
+    return new Quota(at > now && at <= now + 32 * 24 * hour ? at : undefined);
+  }
+}
+
 export type FallbackReason = "empty" | "slow" | "quota" | "error";
 type Result =
-  | { quiz: Quiz; error?: never; fallbackReason?: FallbackReason }
+  | {
+      quiz: Quiz;
+      error?: never;
+      fallbackReason?: FallbackReason;
+      retryAt?: number;
+    }
   | {
       quiz?: never;
       error: FallbackReason;
       fallbackReason?: never;
+      retryAt?: never;
     };
 
 // 구버전·부분 저장본이 문항이나 점수 계산을 깨뜨리지 않도록 확인한다.
@@ -108,6 +129,7 @@ export function createQuizLoader(
         until: number;
         quiz: Quiz;
         fallbackReason?: FallbackReason;
+        retryAt?: number;
       }
     | undefined;
   let pending: { key: string; promise: Promise<Result> } | undefined;
@@ -151,17 +173,28 @@ export function createQuizLoader(
       const quiz = [memo?.quiz, disk, bundled]
         .filter((q): q is Quiz => validQuiz(q, week))
         .sort((a, b) => b.week.localeCompare(a.week))[0];
-      console.warn("GenRank", error, quiz?.week ?? "저장본 없음");
+      const retryAt =
+        err instanceof Quota && err.retryAt && err.retryAt > clock()
+          ? err.retryAt
+          : undefined;
+      console.warn(
+        "GenRank",
+        error,
+        quiz?.week ?? "저장본 없음",
+        retryAt ? new Date(retryAt).toISOString() : "",
+      );
       if (!quiz) return { error };
       // 실패한 응답은 정상 실측본을 덮어쓰지 않으며 새로고침마다 재시도하지 않는다.
       memo = {
         key,
         until:
+          retryAt ??
           clock() + (error === "quota" || error === "empty" ? 15 : 1) * 60000,
         quiz,
         fallbackReason: error,
+        retryAt,
       };
-      return { quiz, fallbackReason: error };
+      return { quiz, fallbackReason: error, retryAt };
     } finally {
       if (timer) clearTimeout(timer);
     }
@@ -171,8 +204,12 @@ export function createQuizLoader(
     const now = clock();
     const week = sunday(new Date(now));
     const key = week + "/" + Math.floor(now / (6 * hour));
-    if (memo?.key === key && memo.until > now)
-      return { quiz: memo.quiz, fallbackReason: memo.fallbackReason };
+    if (memo && (memo.key === key || memo.retryAt) && memo.until > now)
+      return {
+        quiz: memo.quiz,
+        fallbackReason: memo.fallbackReason,
+        retryAt: memo.retryAt,
+      };
     if (pending?.key !== key) {
       const promise = resolve(week, key).finally(() => {
         if (pending?.key === key) pending = undefined;

@@ -4,13 +4,56 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { Missing } from "../lib/prepare";
-import { createQuizLoader, validQuiz } from "../lib/quiz-cache";
+import { createQuizLoader, Quota, validQuiz } from "../lib/quiz-cache";
 import bundled from "../lib/quiz-fallback.json";
 
 const start = Date.parse(bundled.week);
 const unavailable = async () => {
   throw Error("quota");
 };
+
+test("429는 짧은 분당 제한과 6시간 경계를 넘는 한도 모두 Retry-After 이후에만 재조회한다", async () => {
+  for (const seconds of [23, 7 * 3600]) {
+    let now = start,
+      calls = 0;
+    const blocked = await Quota.fromResponse(
+      new Response(null, {
+        status: 429,
+        headers: { "Retry-After": String(seconds) },
+      }),
+      now,
+    );
+    const load = createQuizLoader(
+      async () => {
+        if (++calls === 1) throw blocked;
+        return bundled;
+      },
+      undefined,
+      () => now,
+    );
+    const at = start + seconds * 1000;
+    assert.equal((await load()).retryAt, at);
+    now = at - 1;
+    assert.equal((await load()).retryAt, at);
+    assert.equal(calls, 1);
+    now = at;
+    assert.equal((await load()).fallbackReason, undefined);
+    assert.equal(calls, 2);
+  }
+});
+
+test("헤더가 없으면 유효한 retry_at만 쓰고 잘못된 오류 본문은 무시한다", async () => {
+  const at = start + 123000;
+  const response = Response.json(
+    { retry_at: new Date(at).toISOString() },
+    { status: 429 },
+  );
+  assert.equal((await Quota.fromResponse(response, start)).retryAt, at);
+  assert.equal(
+    (await Quota.fromResponse(new Response("bad"), start)).retryAt,
+    undefined,
+  );
+});
 
 test("저장 파일과 메모리가 없어도 429에서 7문항을 복구하고 재시도와 중복 호출을 제한한다", async () => {
   let now = start;

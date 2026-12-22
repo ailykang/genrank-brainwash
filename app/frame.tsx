@@ -6,12 +6,14 @@ export function Frame({
   children,
   report = false,
   saved = false,
+  hasProof = false,
 }: {
   children: React.ReactNode;
   week?: string;
   questionCount?: number;
   report?: boolean;
   saved?: boolean;
+  hasProof?: boolean;
 }) {
   const archived = week && week < sunday();
   const wk = week ? weekName(week) : "이번 주";
@@ -66,6 +68,11 @@ export function Frame({
                   내가 고른 일곱 가지,
                   <br />한 주 사이의 변화
                 </>
+              ) : !hasProof ? (
+                <>
+                  내 취향 일곱 가지,
+                  <br />한 주 새 얼마나 올랐을까?
+                </>
               ) : (
                 <>
                   내 취향이 1순위가 되는
@@ -75,9 +82,13 @@ export function Frame({
               )}
             </h1>
             <p className="lead">
-              {report
-                ? "같은 선택을 두 주의 순위에 대입했어요. 분야 순위는 최근 4주를 합산하고, 질문별 첫 추천은 해당 주의 답변만 셉니다."
-                : "친구와 이번 주 취향을 나눌 때, 하루의 일곱 장면에서 하나씩 골라 보세요. 내 선택이 어떤 질문에서 추천됐고 순위가 얼마나 움직였는지 찾아드려요."}
+              {!hasProof
+                ? report
+                  ? "내 선택은 그대로 두고 지난주와 이번 주의 AI 추천 순위를 비교했어요. 각 순위는 직전 4주를 합산한 값이에요."
+                  : "점심부터 영화까지, 일곱 장면에서 하나씩 골라 보세요. 내 선택 중 어떤 것이 AI 추천 순위에서 가장 많이 움직였는지 알려드려요."
+                : report
+                  ? "같은 선택을 두 주의 순위에 대입했어요. 분야 순위는 최근 4주를 합산하고, 질문별 첫 추천은 해당 주의 답변만 셉니다."
+                  : "친구와 이번 주 취향을 나눌 때, 하루의 일곱 장면에서 하나씩 골라 보세요. 내 선택이 어떤 질문에서 추천됐고 순위가 얼마나 움직였는지 찾아드려요."}
             </p>
             <div className="metaRow" aria-label="데이터 집계 기준">
               {typeof questionCount === "number" && questionCount > 0 && (
