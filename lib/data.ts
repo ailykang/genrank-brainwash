@@ -2,7 +2,13 @@ import "server-only";
 import { createQuizLoader } from "./quiz-cache";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
-import { prepare, Missing, type Edition, type Matrix, type Question } from "./prepare";
+import {
+  prepare,
+  Missing,
+  type Edition,
+  type Matrix,
+  type Question,
+} from "./prepare";
 import { topics } from "./quiz";
 
 async function get<T>(path: string): Promise<T> {
@@ -18,14 +24,24 @@ async function get<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-const ranks=unstable_cache(
-  async (k:string,w:string)=>get<Edition>("categories/"+encodeURIComponent(k)+
-    "/rankings?language=ko&limit=10&week="+encodeURIComponent(w)),
-  ["rank-by-week"],{revalidate:604800});
+const ranks = unstable_cache(
+  async (k: string, w: string) =>
+    get<Edition>(
+      "categories/" +
+        encodeURIComponent(k) +
+        "/rankings?language=ko&limit=10&week=" +
+        encodeURIComponent(w),
+    ),
+  ["rank-by-week"],
+  { revalidate: 604800 },
+);
 // 429일 때 뒤의 여섯 요청까지 한꺼번에 보내지 않는다.
 async function byTopic<T>(read: (key: string) => Promise<T>) {
   const first = await read(topics[0][0]);
-  return [first, ...await Promise.all(topics.slice(1).map(([key]) => read(key)))];
+  return [
+    first,
+    ...(await Promise.all(topics.slice(1).map(([key]) => read(key)))),
+  ];
 }
 
 type Index = {
@@ -33,7 +49,7 @@ type Index = {
 };
 const index = unstable_cache(
   async (week: string) => {
-    const pages = await byTopic(key =>
+    const pages = await byTopic((key) =>
       get<Index>("categories/" + key + "/questions?language=ko"),
     );
     const groups = pages.map((page) =>
@@ -51,7 +67,7 @@ const index = unstable_cache(
 const snapshot = unstable_cache(
   async (week: string) => {
     const slugs = await index(week);
-    const matrices = await byTopic(key =>
+    const matrices = await byTopic((key) =>
       get<Matrix>("categories/" + key + "/matrix?language=ko&limit=10"),
     );
     const results: Question[] = [];
@@ -65,25 +81,39 @@ const snapshot = unstable_cache(
       );
       results.push(...data.results);
     }
-    const w=matrices[0]?.window.to_week;
-    if(!w) throw new Missing();
+    const w = matrices[0]?.window.to_week;
+    if (!w) throw new Missing();
     if (w !== week) throw new Missing();
-    const editions:(Edition|null)[]=[];
-    for(const [key] of topics){
-      try{ editions.push(await ranks(key,w)); }
-      catch(e){
-        editions.push(null);
-        console.warn("지난주 순위 조회 실패",key);
-        if(e instanceof Error && (e.message==="quota" || e.name==="TimeoutError")) break;
-      }
+    const editions: (Edition | null)[] = [];
+    for (let i = 0; i < topics.length; i += 3) {
+      let stop = false;
+      const batch = await Promise.all(
+        topics.slice(i, i + 3).map(async ([key]) => {
+          try {
+            return await ranks(key, w);
+          } catch (e) {
+            console.warn("지난주 순위 조회 실패", key);
+            if (
+              e instanceof Error &&
+              (e.message === "quota" || e.name === "TimeoutError")
+            )
+              stop = true;
+            return null;
+          }
+        }),
+      );
+      editions.push(...batch);
+      if (stop) break;
     }
     return prepare(matrices, results, editions);
   },
-  ["quiz-v4"],
+  ["quiz-proof-v1"],
   { revalidate: 21600 },
 );
 
 export const loadQuiz = createQuizLoader(
   snapshot,
-  process.env.VERCEL ? undefined : path.join(process.cwd(), ".artifacts", "quiz-cache.json"),
+  process.env.VERCEL
+    ? undefined
+    : path.join(process.cwd(), ".artifacts", "quiz-cache.json"),
 );

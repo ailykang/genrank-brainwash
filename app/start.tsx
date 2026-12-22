@@ -22,7 +22,14 @@ export async function Start({
   }
   const data = await loadQuiz();
   if (data.quiz)
-    return <Test quiz={data.quiz} first={first} skipIntro={skipIntro} />;
+    return (
+      <Test
+        quiz={data.quiz}
+        fallbackReason={data.fallbackReason}
+        first={first}
+        skipIntro={skipIntro}
+      />
+    );
   const copy = {
     empty:
       "아직 일곱 분야의 측정이 끝나지 않았어요. 잠시 후 다시 확인해 주세요.",

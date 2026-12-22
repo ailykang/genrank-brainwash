@@ -8,6 +8,7 @@
     "start": "next start",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
+    "og": "tsx scripts/generate-og.ts",
     "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {

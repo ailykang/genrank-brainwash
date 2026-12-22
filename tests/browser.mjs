@@ -7,9 +7,11 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const live = process.argv[2];
 const url = live || "http://127.0.0.1:3417";
-const out=live?".artifacts/live":".artifacts/local";
-const og="public/og/main.png", original=await fs.readFile(og);
-assert.equal(original.length,525249);
+const out = live ? ".artifacts/live" : ".artifacts/local";
+const og = "public/og/main.png",
+  original = await fs.readFile(og);
+assert.equal(original.readUInt32BE(16), 1200);
+assert.equal(original.readUInt32BE(20), 630);
 await fs.mkdir(out, { recursive: true });
 await fs.mkdir(".artifacts", { recursive: true });
 let server, browser;
@@ -75,8 +77,29 @@ try {
   assert.ok(html.includes("AI 취향 판독기"), "새 서비스명 누락");
   assert.ok(!html.includes("세뇌"), "옛 명칭(세뇌) 잔존");
 
-  assert.ok(!html.includes("실데이터를 불러오는 중")&&!html.includes("동조율 카드"));
-  assert.equal((html.match(/class="leaders"[\s\S]*?<\/details>/)?.[0].match(/<a /g)||[]).length,7);
+  assert.ok(
+    !html.includes("실데이터를 불러오는 중") && !html.includes("동조율 카드"),
+  );
+  assert.equal(
+    (html.match(/class="leaders"[\s\S]*?<\/details>/)?.[0].match(/<a /g) || [])
+      .length,
+    14,
+  );
+  const staticPage = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  await staticPage.goto(url);
+  assert.equal(await staticPage.locator(".quiz h2").isVisible(), true);
+  assert.equal(await staticPage.locator(".helmetCurtain").isVisible(), false);
+  assert.equal(await staticPage.locator(".quiz .option:visible").count(), 4);
+  assert.equal(
+    await staticPage
+      .locator("[aria-hidden=true] .quiz, [hidden] .quiz")
+      .count(),
+    0,
+  );
+  await staticPage.close();
   async function capture(name, fullPage = true) {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: out + "/" + name + ".png", fullPage });
@@ -103,7 +126,9 @@ try {
             }),
       ),
     );
-    return imgs.every((img) => img.naturalWidth === 512 && img.naturalHeight === 1024);
+    return imgs.every(
+      (img) => img.naturalWidth === 512 && img.naturalHeight === 1024,
+    );
   });
   assert.ok(helmetLoaded, "3D 헬멧 좌/우 PNG 로드 실패");
   const curtainBox = await page.locator(".helmetCurtain").boundingBox();
@@ -112,18 +137,27 @@ try {
     "풀스크린 헬멧이 100svh 전체를 채우지 않음",
   );
   const btnBox = await page.locator(".helmetButton").boundingBox();
-  assert.ok(btnBox && btnBox.y + btnBox.height <= 844, "열기 힌트 버튼이 첫 화면 아래로 벗어남");
+  assert.ok(
+    btnBox && btnBox.y + btnBox.height <= 844,
+    "열기 힌트 버튼이 첫 화면 아래로 벗어남",
+  );
   await fits();
-  const skip=await page.getByRole("button",{name:"건너뛰기"}).boundingBox();
-  assert.ok(skip && btnBox.y+btnBox.height<=skip.y);
+  const skip = await page
+    .getByRole("button", { name: "건너뛰기" })
+    .boundingBox();
+  assert.ok(skip && btnBox.y + btnBox.height <= skip.y);
+  assert.ok(await page.locator(".helmetCaption p").isVisible());
+  assert.match(await page.locator(".helmetButton").innerText(), /내 취향 7개/);
   await capture("mobile-intro", false);
 
   // 2. 헬멧 터치 → 좌(-100%)/우(+100%) 갈라짐 + 본문/1번 문항 포커스 + 가로 넘침 0 확인
   await page.locator(".helmetButton").click();
   await delay(2200);
-  await page.locator(".helmetCurtain").waitFor({state:"hidden"});
-  assert.ok(await page.locator(".brand").evaluate(b=>b.clientHeight<=33));
-  assert.ok(await page.locator(".brand img").evaluate(img=>img.naturalWidth>0));
+  await page.locator(".helmetCurtain").waitFor({ state: "hidden" });
+  assert.ok(await page.locator(".brand").evaluate((b) => b.clientHeight <= 33));
+  assert.ok(
+    await page.locator(".brand img").evaluate((img) => img.naturalWidth > 0),
+  );
   await fits();
   await page.locator(".option").first().waitFor({ timeout: 10000 });
   const focusedQ1 = await page.evaluate(() =>
@@ -162,16 +196,17 @@ try {
     }
     await answers.nth([1, 2, 3, 1, 2, 0, 3][i]).click();
   }
-  await page.locator(".history").filter({ hasText: "%" }).waitFor();
+  await page.locator(".history").filter({ hasText: "점" }).waitFor();
+  await delay(500);
   await fits();
   // 결과 상단/하단 다음 행동 확인 (막다른 길 0건)
   assert.equal(await page.locator(".resultTopNav a").count(), 2);
   assert.equal(await page.locator("#other-topics .topicChip").count(), 7);
   await capture("receipt");
 
-  const facts=await page.locator(".trend").allInnerTexts();
-  assert.equal(facts.length,7);
-  console.log("전주 비교",facts.filter(x=>x.includes("→")).length);
+  const facts = await page.locator(".trend").allInnerTexts();
+  assert.equal(facts.length, 7);
+  console.log("전주 비교", facts.filter((x) => x.includes("→")).length);
   const currentWeek = await page.locator("time").getAttribute("datetime");
   const weekBefore = new Date(Date.parse(currentWeek) - 604800000)
     .toISOString()
@@ -185,15 +220,49 @@ try {
   );
 
   // 7개 문항별 카테고리 + 브랜드 직링크(14개) + 언급 건수 격차 + rel/target 확인
-  assert.equal(await page.locator(".items a").count(), 14);
-  assert.equal(await page.locator(".itemGap:not(.trend)").count(), 7);
-  const itemLinks = await page.locator(".items a").evaluateAll((ns) =>
-    ns.map((n) => ({
-      href: n.getAttribute("href") || "",
-      target: n.getAttribute("target") || "",
-      rel: n.getAttribute("rel") || "",
-    })),
+  assert.equal(await page.locator(".items a.proofLink").count(), 7);
+  assert.equal(await page.locator('.items a[href*="/q/"]').count(), 7);
+  const linksBox = await page.locator(".actions").boundingBox();
+  assert.ok(
+    linksBox && linksBox.y + linksBox.height <= 844,
+    "공유 버튼이 첫 화면 아래에 있습니다",
   );
+  assert.equal(
+    await page.locator(".items a.itemPick, .items a.itemCat").count(),
+    14,
+  );
+  const selected = page.locator(".switches button");
+  if ((await selected.count()) > 1) {
+    const alt = page.locator(".switches button[aria-pressed=false]").first();
+    const name = await alt.textContent();
+    await alt.click();
+    assert.equal(
+      await page.locator(".switches button[aria-pressed=true]").textContent(),
+      name,
+    );
+    assert.ok(
+      (
+        await page.locator(".evidence .proofLink").getAttribute("href")
+      ).includes("/q/"),
+    );
+  }
+  if (await page.locator(".forecast").count()) {
+    await page.locator(".forecast div button").click();
+    await page
+      .locator(".forecast p")
+      .filter({ hasText: "예측 저장 완료" })
+      .waitFor({ timeout: 4000 });
+  }
+  assert.equal(await page.locator(".itemGap:not(.trend)").count(), 7);
+  const itemLinks = await page
+    .locator(".items a.itemPick, .items a.itemCat")
+    .evaluateAll((ns) =>
+      ns.map((n) => ({
+        href: n.getAttribute("href") || "",
+        target: n.getAttribute("target") || "",
+        rel: n.getAttribute("rel") || "",
+      })),
+    );
   for (let idx = 0; idx < itemLinks.length; idx++) {
     const link = itemLinks[idx];
     const expectedPrefix =
@@ -201,20 +270,23 @@ try {
         ? "https://www.genrank.com/ko-kr/c/"
         : "https://www.genrank.com/ko-kr/e/";
     assert.ok(
-      link.href.startsWith(expectedPrefix) && link.href.length > expectedPrefix.length,
+      link.href.startsWith(expectedPrefix) &&
+        link.href.length > expectedPrefix.length,
       "직링크 형식 오류: " + link.href,
     );
     assert.equal(link.target, "_blank");
     assert.equal(link.rel, "noopener noreferrer");
-    if(live){
-      const res=await context.request.get(link.href,{timeout:20000});
-      console.log(res.status(),link.href);
-      assert.equal(res.status(),200);
-      assert.equal(new URL(res.url()).hostname,"www.genrank.com");
+    if (live && process.env.CHECK_EXTERNAL === "1") {
+      const res = await context.request.get(link.href, { timeout: 20000 });
+      console.log(res.status(), link.href);
+      assert.equal(res.status(), 200);
+      assert.equal(new URL(res.url()).hostname, "www.genrank.com");
       await res.dispose();
     }
   }
-  console.log("GenRank.com 직링크 14건(카테고리 7 + 브랜드 7) URL/보안속성 검증 통과");
+  console.log(
+    "GenRank.com 직링크 14건(카테고리 7 + 브랜드 7) URL/보안속성 검증 통과",
+  );
 
   for (const [button, ext] of [
     ["이미지 저장", "png"],
@@ -238,12 +310,12 @@ try {
     weekBefore,
   );
   await page.goto(url);
-  await page.getByRole("button",{name:"건너뛰기"}).click();
+  await page.getByRole("button", { name: "건너뛰기" }).click();
   for (const i of [1, 2, 3, 1, 2, 0, 3])
     await page.locator(".option").nth(i).click();
   await page
     .locator(".history")
-    .filter({ hasText: "지난주 63%" })
+    .filter({ hasText: /지난주 63점|저장본 기준/ })
     .waitFor({ timeout: 5000 });
   console.log("지난주 비교 확인");
 
@@ -254,9 +326,53 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.goto(share);
   assert.equal(await page.locator(".verdict").innerText(), receipt);
-  assert.deepEqual(await page.locator(".trend").allInnerTexts(),facts);
+  assert.deepEqual(await page.locator(".trend").allInnerTexts(), facts);
   assert.equal(await page.evaluate(() => localStorage.length), 0);
   console.log("공유 복원 및 기록 분리 통과", share.length);
+
+  if (!live) {
+    // Isolated round trip for a prior saved result with question evidence.
+    // Never send synthetic values to a remote service.
+    const data = JSON.parse(
+      Buffer.from(share.split("?r=")[1], "base64url").toString(),
+    );
+    for (const [i, p] of data[3].entries()) {
+      p[7] = p[7] || null;
+      p[8] = {
+        slug: "test-" + i,
+        text: "테스트 질문 " + i,
+        first: 2,
+        hits: 3,
+        valid: 6,
+        leaderFirst: p[2] === 1 ? 2 : 1,
+      };
+    }
+    await page.goto(
+      url + "/?r=" + Buffer.from(JSON.stringify(data)).toString("base64url"),
+    );
+    await page.locator(".switches button").first().waitFor();
+    assert.equal(await page.locator(".switches button").count(), 7);
+    await page.locator(".switches button").last().click();
+    assert.equal(
+      await page.locator(".evidence .proofLink").getAttribute("href"),
+      "https://www.genrank.com/ko-kr/q/test-6",
+    );
+    assert.ok(
+      (await page.locator(".evidence").innerText()).includes("6건 중 3건"),
+    );
+    await page.getByText("링크 복사", { exact: true }).click();
+    await page.getByText("결과 링크를 복사했어요.").waitFor();
+    await page.goto(await page.evaluate(() => navigator.clipboard.readText()));
+    await page.locator(".evidence").waitFor();
+    assert.equal(
+      await page.locator(".evidence .proofLink").getAttribute("href"),
+      "https://www.genrank.com/ko-kr/q/test-6",
+    );
+    await fits();
+    const shareButtons = await page.locator(".actions").boundingBox();
+    assert.ok(shareButtons && shareButtons.y + shareButtons.height <= 844);
+    await capture("question-ui", false);
+  }
 
   await page.goto(url + "/?r=broken");
   await page.getByText("결과 링크가 잘렸거나", { exact: false }).waitFor();
@@ -268,9 +384,11 @@ try {
   await fits();
   await page.locator(".helmetButton").click();
   await delay(2200);
-  await page.locator(".helmetCurtain").waitFor({state:"hidden"});
-  assert.ok(await page.locator(".brand").evaluate(b=>b.clientHeight<=33));
-  assert.ok(await page.locator(".brand img").evaluate(img=>img.naturalWidth>0));
+  await page.locator(".helmetCurtain").waitFor({ state: "hidden" });
+  assert.ok(await page.locator(".brand").evaluate((b) => b.clientHeight <= 33));
+  assert.ok(
+    await page.locator(".brand img").evaluate((img) => img.naturalWidth > 0),
+  );
   await fits();
   await capture("desktop", true);
 
@@ -278,8 +396,9 @@ try {
     .locator("footer nav a")
     .evaluateAll((ns) => ns.map((n) => n.href));
 
-  assert.deepEqual(await fs.readFile(og),original);
-  const titles = new Set();
+  assert.deepEqual(await fs.readFile(og), original);
+  const titles = new Set(),
+    images = new Set();
   for (const link of links) {
     const res = await page.goto(link);
     assert.equal(res.status(), 200);
@@ -290,10 +409,21 @@ try {
       .getAttribute("content");
     const title = await page.title();
     titles.add(title);
-    assert.ok(img.includes("/og/"));
+    assert.ok(img.includes("/og/" + link.split("/").at(-1) + ".png"));
+    images.add(img);
+    assert.equal(
+      await page.locator('meta[property="og:title"]').getAttribute("content"),
+      title,
+    );
+    assert.ok(
+      (
+        await page.locator('meta[name="description"]').getAttribute("content")
+      ).includes(await page.locator(".quiz h2").innerText()),
+    );
     if (live) assert.equal((await context.request.get(img)).status(), 200);
   }
   assert.equal(titles.size, 7);
+  assert.equal(images.size, 7);
   assert.deepEqual(problems, []);
   console.log("분야별 주소 7개 통과 · 브라우저 오류 0");
 } finally {

@@ -1,7 +1,17 @@
-import { score, topics, trendLine, weekName, type Receipt } from "@/lib/quiz";
+import {
+  discovery,
+  score,
+  topics,
+  trendLine,
+  weekName,
+  type Receipt,
+} from "@/lib/quiz";
 
 export async function draw(receipt: Receipt): Promise<Blob> {
-  const { total, title, subtitle } = score(receipt);
+  const { total } = score(receipt);
+  const info = discovery(receipt.picks);
+  const pick = receipt.picks[info.focus];
+  const item = receipt.picks[receipt.selected ?? info.question];
   await document.fonts.ready;
 
   const canvas = document.createElement("canvas");
@@ -66,13 +76,88 @@ export async function draw(receipt: Receipt): Promise<Blob> {
   text("GENRANK · " + weekName(receipt.week), 492, 66, 13, 700, gold, "right");
   rule(84);
 
-  text("AI 판독 지수", 270, 118, 15, 700, silver);
-  text(total + "%", 270, 200, 84, 900, gold);
-  text(title, 270, 240, 24, 900, chrome);
-  text(subtitle, 270, 267, 13, 500, silver, "center", 440);
-
+  text(
+    !info.compared
+      ? "일곱 장면의 취향 기록"
+      : info.delta > 0
+        ? "내 선택 중 가장 크게 상승"
+        : info.delta < 0
+          ? "내 선택 중 가장 크게 하락"
+          : "변동 없이 지킨 순위",
+    270,
+    113,
+    14,
+    700,
+    silver,
+  );
+  text(pick.name, 270, 154, 30, 900);
+  text(
+    (pick.previousRank ? "전주 " + pick.previousRank + "위 → " : "") +
+      (pick.rank ? pick.rank + "위" : "순위 미집계"),
+    270,
+    196,
+    30,
+    850,
+    gold,
+  );
+  if (item?.proof) {
+    text(item.proof.text, 270, 232, 17, 750);
+    text(
+      item.name +
+        " · 정상 답변 " +
+        item.proof.valid +
+        "건 중 첫 추천 " +
+        item.proof.first +
+        "건, 등장 " +
+        item.proof.hits +
+        "건",
+      270,
+      261,
+      14,
+      500,
+      silver,
+    );
+  } else {
+    text(
+      receipt.lift
+        ? "상승 항목이 더 많은 조합 " +
+            receipt.lift.more.toLocaleString("ko-KR") +
+            " / " +
+            receipt.lift.total.toLocaleString("ko-KR")
+        : "같은 선택으로 비교한 분야 1위 수",
+      270,
+      232,
+      15,
+      700,
+    );
+    text(
+      info.compared
+        ? "전주 " +
+            info.before +
+            "개 → " +
+            info.now +
+            "개 · 비교 가능 " +
+            info.compared +
+            "개"
+        : "전주 비교 자료 없음",
+      270,
+      260,
+      14,
+      500,
+      silver,
+    );
+  }
   rule(286);
-  text(trendLine(receipt.picks), 270, 313, 14, 700, chrome, "center", 440);
+  text(
+    trendLine(receipt.picks, "전주"),
+    270,
+    313,
+    14,
+    700,
+    chrome,
+    "center",
+    440,
+  );
   rule(330);
 
   receipt.picks.forEach((p, i) => {
@@ -95,13 +180,30 @@ export async function draw(receipt: Receipt): Promise<Blob> {
       typeof p.mentions === "number" &&
       typeof p.topMentions === "number"
     ) {
-      const gap = (p.previousRank ? "지난주 "+p.previousRank+"위 · " : "") + "1위 " + p.topMentions + "건 vs 내 선택 " + p.mentions + "건";
+      const gap =
+        (p.previousRank ? "전주 " + p.previousRank + "위 · " : "") +
+        "1위 " +
+        p.topMentions +
+        "건 vs 내 선택 " +
+        p.mentions +
+        "건";
       text(gap, 134, y + 17, 11, 500, "#8B95A8", "left", 358);
     }
   });
 
   rule(664);
-  text("출처: GenRank.com  ·  " + weekName(receipt.week) + " 실데이터", 270, 691, 13, 600, silver);
+  text(
+    "출처: GenRank.com  ·  " +
+      weekName(receipt.week) +
+      "  ·  판독 지수 " +
+      total +
+      "점",
+    270,
+    691,
+    13,
+    600,
+    silver,
+  );
   c.fillStyle = "#5B6478";
   for (let i = 0; i < 52; i++) {
     c.fillRect(166 + 4 * i, 704, [1, 3, 1, 2, 2][i % 5], 16);

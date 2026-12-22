@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   calendar,
+  liftBaseline,
+  settle,
+  discovery,
   pack,
   priorWeek,
   score,
@@ -91,8 +94,8 @@ test("선택된 순위·실제 언급 건수·1위 격차·질문 수가 정확�
   const { matrices, questions } = fixture();
   const data = prepare(matrices, questions);
   assert.equal(data.questionCount, 7);
-  const picks = data.choices.map(
-    (options) => options.find((p) => p.rank === 1)!,
+  const picks = data.choices.map((options) =>
+    options.find((p) => p.rank === 1)!,
   );
   assert.deepEqual(picks[0].affinity, [70, 100, 100, 100, 100, 100]);
   assert.equal(picks[0].mentions, 24);
@@ -105,9 +108,7 @@ test("선택된 순위·실제 언급 건수·1위 격차·질문 수가 정확�
   assert.equal(result.last.name, "모델0");
   assert.equal(result.best.value, 100);
 
-  const fourth = data.choices.map(
-    (opts) => opts.find((p) => p.rank === 4)!,
-  );
+  const fourth = data.choices.map((opts) => opts.find((p) => p.rank === 4)!);
   assert.equal(fourth[0].mentions, 6);
   assert.equal(fourth[0].topMentions, 24);
   const lowResult = score({ ...data, picks: fourth });
@@ -206,18 +207,123 @@ test("16,384개 모든 선택 조합에서 점수와 티어가 안정적으로 �
   assert.equal(seenTiers.size, 3);
 });
 
-test("연속된 주의 같은 분야·항목만 비교하고 공유한다",()=>{
- const {matrices,questions}=fixture();
- const ed={category:matrices[0].category,week_start:"2026-12-20",previous_week:"2026-12-13",
-  rankings:[{id:"1",rank:1,previous_rank:3}]};
- const first=(e:typeof ed)=>prepare(matrices,questions,[e]).choices[0].find(x=>x.rank===1)!;
- const r=perfect();
- r.picks[0]=first(ed);
- assert.equal(r.picks[0].previousRank,3);
- assert.deepEqual(unpack(pack(r)),r);
- assert.equal(first({...ed,previous_week:"2026-12-06"}).previousRank,undefined);
- assert.equal(first({...ed,category:matrices[1].category}).previousRank,undefined);
- assert.equal(first({...ed,rankings:[]}).previousRank,undefined);
- matrices[0].rows[0].rank=5;
- assert.throws(()=>prepare(matrices,questions),Missing);
+test("연속된 주의 같은 분야·항목만 비교하고 공유한다", () => {
+  const { matrices, questions } = fixture();
+  const ed = {
+    category: matrices[0].category,
+    week_start: "2026-12-20",
+    previous_week: "2026-12-13",
+    rankings: [{ id: "1", rank: 1, previous_rank: 3 }],
+  };
+  const first = (e: typeof ed) =>
+    prepare(matrices, questions, [e]).choices[0].find((x) => x.rank === 1)!;
+  const r = perfect();
+  r.picks[0] = first(ed);
+  assert.equal(r.picks[0].previousRank, 3);
+  assert.deepEqual(unpack(pack(r)), r);
+  assert.equal(
+    first({ ...ed, previous_week: "2026-12-06" }).previousRank,
+    undefined,
+  );
+  assert.equal(
+    first({ ...ed, category: matrices[1].category }).previousRank,
+    undefined,
+  );
+  assert.equal(first({ ...ed, rankings: [] }).previousRank, undefined);
+  matrices[0].rows[0].rank = 5;
+  assert.throws(() => prepare(matrices, questions), Missing);
+});
+
+test("질문 선택은 실제 같은 주의 추천만 세며 전체 1위를 앞서는 상황을 복원한다", () => {
+  const { questions, matrices } = fixture();
+  const key = topics[0][0];
+  const q = {
+    ...questions[0],
+    question: {
+      categories: [key],
+      slug: "burger",
+      text: "어떤 햄버거를 고를까?",
+    },
+  };
+  q.responses = q.responses.map((r, i) => ({
+    ...r,
+    status: i === 5 ? "failed" : "ok",
+    entities: [
+      { role: "answer", id: i < 4 ? "2" : "1", rank: 1 },
+      { role: "source", id: "3", rank: 1 },
+    ],
+  }));
+  const wrongWeek = {
+    ...q,
+    week_start: "2026-12-13",
+    question: { ...q.question, slug: "old" },
+  };
+  const quiz = prepare(matrices, [wrongWeek, ...questions, q]);
+  const picks = quiz.choices.map((row) => row.find((v) => v.rank === 2)!);
+  assert.deepEqual(picks[0].proof, {
+    ...{ slug: "burger", text: q.question.text },
+    first: 4,
+    hits: 4,
+    valid: 5,
+    leaderFirst: 1,
+  });
+  assert.equal(quiz.choices[0].find((p) => p.rank === 3)?.proof, undefined);
+  assert.equal(discovery(picks).reversals, 1);
+  assert.equal(discovery(picks).question, 0);
+  const receipt = {
+    week: quiz.week,
+    questionCount: quiz.questionCount,
+    models: quiz.models,
+    picks,
+  };
+  assert.deepEqual(unpack(pack(receipt)), JSON.parse(JSON.stringify(receipt)));
+  picks[0].proof!.slug = "../bad";
+  assert.equal(unpack(pack(receipt)), null);
+});
+
+test("비교가 없는 항목, 하락만 있는 주, 공동 상승을 구분한다", () => {
+  const picks = perfect().picks;
+  assert.equal(discovery(picks).compared, 0);
+  picks[2] = { ...picks[2], rank: 4, previousRank: 1 };
+  assert.equal(discovery(picks).delta, -3);
+  picks[3].previousRank = 2;
+  picks[5].previousRank = 2;
+  const d = discovery(picks);
+  assert.deepEqual(
+    [d.focus, d.ties, d.before, d.now, d.compared],
+    [3, 2, 1, 2, 3],
+  );
+});
+test("전 조합의 상승 수를 직접 세어 비교하고 누락 주차에서는 생략한다", () => {
+  const { questions, matrices } = fixture();
+  const quiz = prepare(matrices, questions);
+  quiz.choices.forEach((row) =>
+    row.forEach((p) => (p.previousRank = p.rank === 1 ? 2 : p.rank)),
+  );
+  const picks = quiz.choices.map((row) => row.find((p) => p.rank === 2)!);
+  const lift = liftBaseline(quiz.choices, picks);
+  assert.deepEqual(lift, { more: 4 ** 7 - 3 ** 7, total: 4 ** 7 });
+  assert.deepEqual(unpack(pack({ ...quiz, picks, lift }))?.lift, lift);
+  assert.equal(
+    liftBaseline(
+      quiz.choices,
+      quiz.choices.map((row) => row.find((p) => p.rank === 1)!),
+    )?.more,
+    0,
+  );
+  delete quiz.choices[2][1].previousRank;
+  assert.equal(liftBaseline(quiz.choices, picks), undefined);
+});
+test("예측은 바로 전주의 같은 분야와 항목만 확인하고 미집계는 오답 처리하지 않는다", () => {
+  const { questions, matrices } = fixture();
+  const quiz = prepare(matrices, questions);
+  const saved = {
+    ...quiz.choices[0].find((p) => p.rank === 1)!,
+    week: priorWeek(quiz.week),
+    topic: 0,
+  };
+  assert.match(settle(quiz, saved)!, /1위 유지 예측 적중/);
+  assert.match(settle(quiz, { ...saved, rank: 3 })!, /상승 예측 적중/);
+  assert.match(settle(quiz, { ...saved, topic: 1 })!, /확인할 수 없/);
+  assert.equal(settle(quiz, { ...saved, week: quiz.week }), null);
 });

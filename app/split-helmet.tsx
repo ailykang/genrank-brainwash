@@ -23,8 +23,10 @@ export function SplitHelmet({
   skip = false,
   onOpen,
   children,
+  weekLabel,
 }: {
   skip?: boolean;
+  weekLabel: string;
   onOpen?: () => void;
   children: React.ReactNode;
 }) {
@@ -235,6 +237,7 @@ export function SplitHelmet({
         {children}
       </div>
 
+      <noscript><style>{".helmetCurtain { display: none }"}</style></noscript>
       {!skip && (
         <div
           className={"helmetCurtain" + (opened ? " isOpen" : "")}
@@ -292,7 +295,10 @@ export function SplitHelmet({
           {opened && !done && <Pulse/>}
           <span className="helmetSeam" style={fadeStyle} aria-hidden="true" />
 
-          {/* 하단 단일 투명 힌트/터치 트리거 (위·아래 잡텍스트 없음) */}
+          <div className="helmetCaption" style={fadeStyle}>
+            <span>AI 취향 판독기　/　{weekLabel}</span>
+            <p>내 취향 7개, 어떤 질문에서 AI의 첫 추천이 됐을까?</p>
+          </div>
           {/* 힌트는 건너뛰기 버튼 위로 한 칸 올린다 */}
           <div
             className="helmetDock"
@@ -307,7 +313,7 @@ export function SplitHelmet({
               <span className="helmetArrow" aria-hidden="true">
                 ↓
               </span>{" "}
-              스크롤 · 터치해서 열기
+              내 취향 7개 고르기
             </button>
           </div>
 

@@ -3,8 +3,8 @@ export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ r?: string | string[] }>;
+  searchParams: Promise<{ r?: string | string[]; watch?: string }>;
 }) {
-  const { r } = await searchParams;
-  return <Start shared={Array.isArray(r) ? "" : r} />;
+  const { r, watch } = await searchParams;
+  return <Start skipIntro={watch === "1"} shared={Array.isArray(r) ? "" : r} />;
 }
