@@ -3,11 +3,21 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * 풀스크린(100svh) 3D 하드 메탈 사이버 바이저 반반 헬멧 오프닝.
- * - 진입 시(scroll=0): 딥 블랙(#0D0E12/#0B0C10) 전체 화면에 3D 반반 헬멧만 단독 노출
+ * - 진입 시(scroll=0): 딥 블랙(#0D0E12) 전체 화면에 3D 반반 헬멧만 단독 노출
  * - 좌반쪽(helmet-left.png): 브러시드 실버 크롬 아머 (AI)
  * - 우반쪽(helmet-right.png): 매트 블랙 + 샴페인 골드 아머 (HUMAN)
- * - 스크롤/스와이프/터치 시 좌(-100%)·우(+100%) 화면 밖으로 완전히 갈라지며 본문 공개
+ * - 열림(클릭·터치·충분한 스크롤): 좌우 패널이 800ms 갈라지고, 검은 배경 위에 타이틀이 내려앉는다
+ * - 타이틀 정지 후 350ms 페이드아웃, 그 뒤에만 숨김. 재생 중 다시 탭하면 즉시 스킵
+ * - prefers-reduced-motion이어도 같은 타이밍으로 연다(인트로 유지)
  */
+
+const PANEL_MS = 800;
+const TITLE_IN_DELAY_MS = 300; // 패널이 벌어지기 시작하는 시점에 타이틀 등장
+const TITLE_DROP_MS = 500; // scale(1.28) → scale(1)
+const FADE_START_MS = 1700; // 300 + 500 + 900(정지)
+const FADE_MS = 350;
+const HIDE_AT_MS = FADE_START_MS + FADE_MS; // 2050ms, 전체 약 2.0초 오프닝
+
 export function SplitHelmet({
   skip = false,
   onOpen,
@@ -19,11 +29,11 @@ export function SplitHelmet({
 }) {
   const [opened, setOpened] = useState(skip);
   const [progress, setProgress] = useState(skip ? 1 : 0);
+  const [fading, setFading] = useState(false);
+  const [done, setDone] = useState(skip);
   const notified = useRef(skip);
   const virtualScroll = useRef(0);
   const touchStartY = useRef<number | null>(null);
-  // 슬라이드 시간. 모션 축소 설정이면 0ms로 바로 연다(인트로 화면 자체는 유지)
-  const [motionMs, setMotionMs] = useState(800);
 
   function openNow() {
     setOpened(true);
@@ -34,10 +44,18 @@ export function SplitHelmet({
     }
   }
 
+  // 열린 뒤 타이밍: 정지 → 페이드 → 숨김
   useEffect(() => {
-    setMotionMs(
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800,
-    );
+    if (!opened || skip) return;
+    const fadeT = setTimeout(() => setFading(true), FADE_START_MS);
+    const hideT = setTimeout(() => setDone(true), HIDE_AT_MS);
+    return () => {
+      clearTimeout(fadeT);
+      clearTimeout(hideT);
+    };
+  }, [opened, skip]);
+
+  useEffect(() => {
     if (skip) {
       setOpened(true);
       setProgress(1);
@@ -137,7 +155,7 @@ export function SplitHelmet({
   }, [skip]);
 
   const ratio = opened ? 1 : progress;
-  const slide = `transform ${motionMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+  const slide = `transform ${PANEL_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
   const leftStyle = {
     transform: `translateX(${(-100 * ratio).toFixed(2)}%)`,
     transition: slide,
@@ -148,13 +166,25 @@ export function SplitHelmet({
   };
   // 헬멧 크기: 모바일은 기존과 같고, 1440px 이상 PC에서는 커진다
   const helmetImgStyle = { width: "min(49vw, clamp(310px, 30vw, 520px))" };
-  // 틈 뒤에서 떠오르는 제목: 실버→샴페인 골드 그라데이션, 무지개 네온 없음
-  const titleDelay = motionMs ? 200 : 0;
+
+  // 오버레이: 재생 중에는 검은 배경을 유지, 페이드 후 숨김, 재생 중 탭은 즉시 스킵
+  const curtainStyle: React.CSSProperties = done
+    ? { visibility: "hidden", pointerEvents: "none", transition: "none" }
+    : {
+        background: "#0D0E12",
+        opacity: fading ? 0 : 1,
+        visibility: "visible",
+        pointerEvents: "auto",
+        transition: `opacity ${FADE_MS}ms ease`,
+      };
+
+  // 제목: 패널 위에 떠서 scale(1.28)→1로 내려앉고 정지한다
   const titleStyle: React.CSSProperties = {
     position: "absolute",
     left: "50%",
     top: "50%",
     margin: 0,
+    zIndex: 3,
     whiteSpace: "nowrap",
     pointerEvents: "none",
     fontSize: "clamp(22px, 3.2vw, 44px)",
@@ -167,8 +197,10 @@ export function SplitHelmet({
     filter:
       "drop-shadow(0 0 12px rgba(228, 184, 95, 0.4)) drop-shadow(0 0 2px rgba(232, 238, 248, 0.5))",
     opacity: opened ? 1 : 0,
-    transform: `translate(-50%, -50%) scale(${opened ? 1 : 0.94})`,
-    transition: `opacity ${motionMs}ms ease ${titleDelay}ms, transform ${motionMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${titleDelay}ms`,
+    transform: `translate(-50%, -50%) scale(${opened ? 1 : 1.28})`,
+    transition: opened
+      ? `opacity 300ms ease ${TITLE_IN_DELAY_MS}ms, transform ${TITLE_DROP_MS}ms cubic-bezier(0.22, 1, 0.36, 1) ${TITLE_IN_DELAY_MS}ms`
+      : "none",
   };
   const fadeStyle = opened
     ? undefined
@@ -196,14 +228,12 @@ export function SplitHelmet({
         <div
           className={"helmetCurtain" + (opened ? " isOpen" : "")}
           aria-hidden={opened}
-          // 슬라이드가 끝난 뒤에만 가려서(visibility) 이벤트·화면을 막는다
-          style={{ transition: `visibility 0s linear ${opened ? motionMs : 0}ms` }}
+          style={curtainStyle}
+          onClick={() => {
+            // 이미 재생 중인 상태에서의 탭만 스킵 (첫 탭은 여는 동작)
+            if (opened && !done) setDone(true);
+          }}
         >
-          {/* 패널 아래에 깔린 제목: 패널이 벌어질 때 틈 뒤에서 드러난다 */}
-          <p aria-hidden="true" style={titleStyle}>
-            AI 취향 판독기
-          </p>
-
           {/* 좌반쪽 풀스크린 패널: 3D 브러시드 실버 크롬 아머 (AI) */}
           <div
             className="helmetPanel left"
@@ -241,6 +271,11 @@ export function SplitHelmet({
               fetchPriority="high"
             />
           </div>
+
+          {/* 중앙 제목: 틈 중앙에서 내려앉아 정지한 뒤 함께 사라진다 */}
+          <p aria-hidden="true" style={titleStyle}>
+            AI 취향 판독기
+          </p>
 
           {/* 중앙 분할선 */}
           <span className="helmetSeam" style={fadeStyle} aria-hidden="true" />
