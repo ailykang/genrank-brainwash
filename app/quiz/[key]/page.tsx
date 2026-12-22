@@ -31,5 +31,5 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 export default async function Category({ params }: Props) {
-  return <Start first={lookup((await params).key)} />;
+  return <Start first={lookup((await params).key)} skipIntro />;
 }

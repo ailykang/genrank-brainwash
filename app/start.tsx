@@ -6,9 +6,11 @@ import { Notice } from "./frame";
 export async function Start({
   shared,
   first = 0,
+  skipIntro = false,
 }: {
   shared?: string;
   first?: number;
+  skipIntro?: boolean;
 }) {
   if (shared !== undefined) {
     const receipt = unpack(shared);
@@ -19,7 +21,8 @@ export async function Start({
     );
   }
   const data = await loadQuiz();
-  if (data.quiz) return <Test quiz={data.quiz} first={first} />;
+  if (data.quiz)
+    return <Test quiz={data.quiz} first={first} skipIntro={skipIntro} />;
   const copy = {
     empty:
       "아직 일곱 분야의 측정이 끝나지 않았어요. 잠시 후 다시 확인해 주세요.",

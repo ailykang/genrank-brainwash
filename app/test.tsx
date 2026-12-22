@@ -17,7 +17,15 @@ import { SplitHelmet } from "./split-helmet";
 
 const historyKey = (week: string) => "taste.v1." + week;
 
-export function Test({ quiz, first }: { quiz: Quiz; first: number }) {
+export function Test({
+  quiz,
+  first,
+  skipIntro = false,
+}: {
+  quiz: Quiz;
+  first: number;
+  skipIntro?: boolean;
+}) {
   const [answers, setAnswers] = useState<Choice[]>([]);
   const [customOpen, setCustomOpen] = useState(false);
   const [customQuery, setCustomQuery] = useState("");
@@ -92,7 +100,10 @@ export function Test({ quiz, first }: { quiz: Quiz; first: number }) {
   void metaLine;
 
   return (
-    <SplitHelmet skip={first > 0 || n > 0} onOpen={focusFirstQuestion}>
+    <SplitHelmet
+      skip={skipIntro || first > 0 || n > 0}
+      onOpen={focusFirstQuestion}
+    >
       <Frame week={quiz.week} questionCount={quiz.questionCount}>
         <div className="ticket quiz">
           <div className="quizHead">

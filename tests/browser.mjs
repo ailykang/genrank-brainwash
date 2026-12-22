@@ -254,7 +254,8 @@ try {
   await page.waitForFunction(
     () =>
       document.querySelector(".progress")?.getAttribute("aria-valuenow") === "2",
-    { timeout: 15000 },
+    undefined,
+    { timeout: 20000 },
   );
   for (let i = 1; i < 7; i++) {
     await page.locator(".option:not(.customToggle)").first().click();
