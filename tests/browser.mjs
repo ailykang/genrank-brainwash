@@ -222,6 +222,7 @@ try {
     .toISOString()
     .slice(0, 10);
   const receipt = await page.locator(".verdict").innerText();
+  assert.ok(receipt.includes("AI 추천을 보기 전, 내가 먼저 고른 취향"));
   console.log(
     "결과:",
     receipt.replaceAll("\n", " | "),
@@ -257,6 +258,29 @@ try {
     14,
   );
   const selected = page.locator(".switches button");
+  if (currentWeek === "2026-12-20") {
+    assert.equal(await selected.count(), 7);
+    assert.equal(await cross.count(), 1);
+    assert.equal(await page.locator(".noProof").count(), 0);
+  }
+  for (const tab of await selected.all()) {
+    await tab.click();
+    const href = await page
+      .locator(".evidence .proofLink")
+      .getAttribute("href");
+    const item = page
+      .locator(".item")
+      .filter({
+        has: page
+          .locator(".itemCat")
+          .filter({ hasText: await tab.innerText() }),
+      });
+    assert.equal(await item.locator("a.proofLink").getAttribute("href"), href);
+    assert.match(
+      await page.locator(".evidence").innerText(),
+      /정상 답변 \d건 중 \d건/,
+    );
+  }
   if ((await selected.count()) > 1) {
     const alt = page.locator(".switches button[aria-pressed=false]").first();
     const name = await alt.textContent();
@@ -344,13 +368,25 @@ try {
     .waitFor({ timeout: 5000 });
   console.log("지난주 비교 확인");
 
+  if ((await selected.count()) > 1) await selected.last().click();
+  if (await cross.count()) await cross.locator(".crossBar button").click();
+  const sharedVerdict = await page.locator(".verdict").innerText();
+  const sharedPair = await cross.allInnerTexts();
   await page.getByText("링크 복사").click();
   await page.getByText("결과 링크를 복사했어요.").waitFor();
   const share = await page.evaluate(() => navigator.clipboard.readText());
   assert.ok(share.startsWith(url + "/?r="));
   await page.evaluate(() => localStorage.clear());
   await page.goto(share);
-  assert.equal(await page.locator(".verdict").innerText(), receipt);
+  assert.equal(await page.locator(".verdict").innerText(), sharedVerdict);
+  assert.deepEqual(await cross.allInnerTexts(), sharedPair);
+  if (sharedPair.length) {
+    await cross.locator(".crossBar button").click();
+    assert.notDeepEqual(await cross.allInnerTexts(), sharedPair);
+    await cross.locator(".crossBar button").click();
+    assert.deepEqual(await cross.allInnerTexts(), sharedPair);
+    console.log("받은 링크의 질문과 전주 화면 복원 및 양방향 전환 통과");
+  }
   assert.deepEqual(await page.locator(".trend").allInnerTexts(), facts);
   assert.equal(await page.evaluate(() => localStorage.length), 0);
   console.log("공유 복원 및 기록 분리 통과", share.length);

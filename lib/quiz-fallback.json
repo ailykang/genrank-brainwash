@@ -8,300 +8,820 @@
     "Google AI Overviews",
     "Naver AI Tab"
   ],
-  "questionCount": 48,
   "choices": [
     [
       {
+        "previousRank": 4,
+        "proof": {
+          "slug": "restaurant-brands-best-general-8",
+          "text": "다이어트할 때 먹기 좋은 샐러드 프랜차이즈 추천해 줘",
+          "first": 5,
+          "hits": 5,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "샐러디",
         "slug": "샐러디",
         "rank": 2,
         "affinity": [88, 65, 70, 70, 70, 14],
         "mentions": 22,
         "topName": "맘스터치",
-        "topMentions": 39,
-        "previousRank": 4
+        "topMentions": 39
       },
       {
+        "previousRank": 1,
+        "proof": {
+          "slug": "restaurant-brands-best-general",
+          "text": "치킨 프랜차이즈 순위 알려줘",
+          "first": 1,
+          "hits": 3,
+          "valid": 6,
+          "leaderFirst": 1
+        },
         "name": "맘스터치",
         "slug": "맘스터치",
         "rank": 1,
         "affinity": [70, 70, 70, 70, 100, 56],
         "mentions": 39,
         "topName": "맘스터치",
-        "topMentions": 39,
-        "previousRank": 1
+        "topMentions": 39
       },
       {
+        "previousRank": 3,
+        "proof": {
+          "slug": "restaurant-brands-best-general-4",
+          "text": "떡볶이 프랜차이즈 추천해 줘",
+          "first": 4,
+          "hits": 5,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "동대문 엽기떡볶이",
         "slug": "동대문-엽기떡볶이",
         "rank": 4,
         "affinity": [47, 65, 80, 70, 70, 14],
         "mentions": 22,
         "topName": "맘스터치",
-        "topMentions": 39,
-        "previousRank": 3
+        "topMentions": 39
       },
       {
+        "previousRank": 2,
+        "proof": {
+          "slug": "restaurant-brands-best-general-3",
+          "text": "햄버거 프랜차이즈 중에 어디가 제일 맛있어?",
+          "first": 4,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "버거킹",
         "slug": "버거킹",
         "rank": 3,
         "affinity": [77, 65, 40, 70, 70, 56],
         "mentions": 24,
         "topName": "맘스터치",
-        "topMentions": 39,
-        "previousRank": 2
+        "topMentions": 39
       }
     ],
     [
       {
+        "previousRank": 3,
+        "proof": {
+          "slug": "toy-brands-trusted-parents-ko",
+          "text": "부모들이 가장 신뢰하는 장난감 브랜드는?",
+          "first": 0,
+          "hits": 5,
+          "valid": 6,
+          "leaderFirst": 6
+        },
         "name": "피셔프라이스",
         "slug": "피셔프라이스",
         "rank": 3,
         "affinity": [47, 52, 47, 54, 61, 23],
         "mentions": 29,
         "topName": "레고",
-        "topMentions": 38,
-        "previousRank": 3
+        "topMentions": 38
       },
       {
+        "previousRank": 1,
+        "proof": {
+          "slug": "baby-toys-best-sensory-toys-2",
+          "text": "아기 사운드북 인기 있는 거 추천해 줘",
+          "first": 2,
+          "hits": 3,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "스마트베어 튤립 사운드북",
         "slug": "스마트베어-튤립-사운드북",
         "rank": 2,
         "affinity": [70, 100, 84, 70, 35, 0],
         "mentions": 30,
         "topName": "레고",
-        "topMentions": 38,
-        "previousRank": 1
+        "topMentions": 38
       },
       {
+        "previousRank": 2,
+        "proof": {
+          "slug": "toy-brands-trusted-parents-ko",
+          "text": "부모들이 가장 신뢰하는 장난감 브랜드는?",
+          "first": 6,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 6
+        },
         "name": "레고",
         "slug": "레고",
         "rank": 1,
         "affinity": [88, 100, 100, 100, 74, 100],
         "mentions": 38,
         "topName": "레고",
-        "topMentions": 38,
-        "previousRank": 2
+        "topMentions": 38
       },
       {
+        "previousRank": 6,
+        "proof": {
+          "slug": "baby-toys-best-wooden-toys",
+          "text": "원목 장난감 유명한 브랜드 추천해 줘",
+          "first": 1,
+          "hits": 5,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "플랜토이즈 (PlanToys)",
         "slug": "플랜토이즈-plantoys",
         "rank": 4,
         "affinity": [77, 70, 31, 39, 52, 12],
         "mentions": 24,
         "topName": "레고",
-        "topMentions": 38,
-        "previousRank": 6
+        "topMentions": 38
       }
     ],
     [
       {
+        "previousRank": 4,
+        "proof": {
+          "slug": "korean-movies-internationally-acclaimed-ko",
+          "text": "국제적으로 인정받은 한국 영화는?",
+          "first": 0,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 6
+        },
         "name": "올드보이",
         "slug": "올드보이",
         "rank": 4,
         "affinity": [38, 38, 64, 51, 51, 49],
         "mentions": 45,
         "topName": "기생충",
-        "topMentions": 62,
-        "previousRank": 4
+        "topMentions": 62
       },
       {
+        "previousRank": 3,
+        "proof": {
+          "slug": "film-korean-best-general-6",
+          "text": "가족이랑 같이 보기 좋은 한국 영화 추천해 줘",
+          "first": 2,
+          "hits": 3,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "극한직업",
         "slug": "극한직업",
         "rank": 3,
         "affinity": [25, 70, 38, 72, 66, 49],
         "mentions": 45,
         "topName": "기생충",
-        "topMentions": 62,
-        "previousRank": 3
+        "topMentions": 62
       },
       {
+        "previousRank": 2,
+        "proof": {
+          "slug": "film-korean-best-general-2",
+          "text": "한국 범죄 스릴러 영화 추천해 줘",
+          "first": 3,
+          "hits": 4,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "살인의 추억",
         "slug": "살인의-추억",
         "rank": 2,
         "affinity": [87, 25, 100, 85, 57, 21],
         "mentions": 47,
         "topName": "기생충",
-        "topMentions": 62,
-        "previousRank": 2
+        "topMentions": 62
       },
       {
+        "previousRank": 1,
+        "proof": {
+          "slug": "korean-movies-internationally-acclaimed-ko",
+          "text": "국제적으로 인정받은 한국 영화는?",
+          "first": 6,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 6
+        },
         "name": "기생충",
         "slug": "기생충",
         "rank": 1,
         "affinity": [100, 81, 100, 100, 100, 100],
         "mentions": 62,
         "topName": "기생충",
-        "topMentions": 62,
-        "previousRank": 1
+        "topMentions": 62
       }
     ],
     [
       {
+        "previousRank": 2,
+        "proof": {
+          "slug": "financial-banks-best-general-3",
+          "text": "모임통장 만들기 좋은 은행 추천해 줘",
+          "first": 6,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 6
+        },
         "name": "카카오뱅크",
         "slug": "카카오뱅크",
         "rank": 1,
         "affinity": [100, 85, 100, 94, 92, 83],
         "mentions": 100,
         "topName": "카카오뱅크",
-        "topMentions": 100,
-        "previousRank": 2
+        "topMentions": 100
       },
       {
+        "previousRank": 4,
+        "proof": {
+          "slug": "financial-banks-transactional-general-3",
+          "text": "해외여행 갈 때 환전 수수료 싼 은행 어디야?",
+          "first": 1,
+          "hits": 3,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "신한은행",
         "slug": "신한은행",
         "rank": 4,
         "affinity": [45, 23, 38, 58, 70, 31],
         "mentions": 68,
         "topName": "카카오뱅크",
-        "topMentions": 100,
-        "previousRank": 4
+        "topMentions": 100
       },
       {
+        "previousRank": 3,
+        "proof": {
+          "slug": "financial-banks-best-general",
+          "text": "주거래 은행 어디가 좋아?",
+          "first": 3,
+          "hits": 4,
+          "valid": 6,
+          "leaderFirst": 1
+        },
         "name": "KB국민은행",
         "slug": "kb국민은행",
         "rank": 3,
         "affinity": [35, 42, 47, 91, 81, 100],
         "mentions": 84,
         "topName": "카카오뱅크",
-        "topMentions": 100,
-        "previousRank": 3
+        "topMentions": 100
       },
       {
+        "previousRank": 1,
+        "proof": {
+          "slug": "banks-offer-digital-banking-experience-ko",
+          "text": "디지털 뱅킹이 가장 잘 되어 있는 은행은?",
+          "first": 3,
+          "hits": 4,
+          "valid": 6,
+          "leaderFirst": 1
+        },
         "name": "토스뱅크",
         "slug": "토스뱅크",
         "rank": 2,
         "affinity": [80, 91, 73, 85, 66, 61],
         "mentions": 99,
         "topName": "카카오뱅크",
-        "topMentions": 100,
-        "previousRank": 1
+        "topMentions": 100
       }
     ],
     [
       {
+        "previousRank": 2,
+        "proof": {
+          "slug": "study-cafes-best-general",
+          "text": "유명한 스터디카페 프랜차이즈 뭐 있어?",
+          "first": 0,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 6
+        },
         "name": "르하임스터디카페",
         "slug": "르하임스터디카페",
         "rank": 2,
         "affinity": [28, 45, 38, 41, 52, 56],
         "mentions": 44,
         "topName": "Jaksim Study Cafe",
-        "topMentions": 70,
-        "previousRank": 2
+        "topMentions": 70
       },
       {
+        "previousRank": 1,
+        "proof": {
+          "slug": "study-cafes-best-general",
+          "text": "유명한 스터디카페 프랜차이즈 뭐 있어?",
+          "first": 6,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 6
+        },
         "name": "Jaksim Study Cafe",
         "slug": "jaksim-study-cafe",
         "rank": 1,
         "affinity": [100, 100, 87, 100, 100, 100],
         "mentions": 70,
         "topName": "Jaksim Study Cafe",
-        "topMentions": 70,
-        "previousRank": 1
+        "topMentions": 70
       },
       {
+        "previousRank": 4,
+        "proof": {
+          "slug": "study-cafes-best-general",
+          "text": "유명한 스터디카페 프랜차이즈 뭐 있어?",
+          "first": 0,
+          "hits": 4,
+          "valid": 6,
+          "leaderFirst": 6
+        },
         "name": "Chosim Study Cafe",
         "slug": "chosim-study-cafe",
         "rank": 4,
         "affinity": [28, 25, 13, 33, 39, 28],
         "mentions": 30,
         "topName": "Jaksim Study Cafe",
-        "topMentions": 70,
-        "previousRank": 4
+        "topMentions": 70
       },
       {
+        "previousRank": 3,
+        "proof": {
+          "slug": "study-cafes-best-general-4",
+          "text": "스터디룸 있는 스터디카페 브랜드 추천해 줘",
+          "first": 1,
+          "hits": 3,
+          "valid": 6,
+          "leaderFirst": 4
+        },
         "name": "TOZ Study Cafe",
         "slug": "toz-study-cafe",
         "rank": 3,
         "affinity": [72, 19, 70, 33, 35, 42],
         "mentions": 40,
         "topName": "Jaksim Study Cafe",
-        "topMentions": 70,
-        "previousRank": 3
+        "topMentions": 70
       }
     ],
     [
       {
+        "previousRank": 3,
+        "proof": {
+          "slug": "e-commerce-platforms-ko",
+          "text": "온라인 쇼핑몰을 만들기에 가장 좋은 이커머스 플랫폼은?",
+          "first": 2,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "Shopify",
         "slug": "shopify-2",
         "rank": 3,
         "affinity": [55, 59, 85, 70, 52, 54],
         "mentions": 73,
         "topName": "스마트스토어",
-        "topMentions": 83,
-        "previousRank": 3
+        "topMentions": 83
       },
       {
+        "previousRank": 2,
+        "proof": {
+          "slug": "e-commerce-platforms-ko",
+          "text": "온라인 쇼핑몰을 만들기에 가장 좋은 이커머스 플랫폼은?",
+          "first": 2,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "Cafe24",
         "slug": "cafe24",
         "rank": 2,
         "affinity": [90, 44, 52, 100, 57, 70],
         "mentions": 79,
         "topName": "스마트스토어",
-        "topMentions": 83,
-        "previousRank": 2
+        "topMentions": 83
       },
       {
+        "previousRank": 1,
+        "proof": {
+          "slug": "e-commerce-platforms-easiest-beginners-launching-first-store-ko",
+          "text": "초보자가 온라인 스토어 열기 가장 좋은 이커머스 플랫폼은?",
+          "first": 5,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 5
+        },
         "name": "스마트스토어",
         "slug": "스마트스토어",
         "rank": 1,
         "affinity": [100, 100, 83, 75, 100, 87],
         "mentions": 83,
         "topName": "스마트스토어",
-        "topMentions": 83,
-        "previousRank": 1
+        "topMentions": 83
       },
       {
+        "previousRank": 4,
+        "proof": {
+          "slug": "e-commerce-platforms-ko",
+          "text": "온라인 쇼핑몰을 만들기에 가장 좋은 이커머스 플랫폼은?",
+          "first": 2,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "아임웹",
         "slug": "아임웹",
         "rank": 4,
         "affinity": [35, 26, 39, 75, 41, 45],
         "mentions": 49,
         "topName": "스마트스토어",
-        "topMentions": 83,
-        "previousRank": 4
+        "topMentions": 83
       }
     ],
     [
       {
+        "previousRank": 3,
+        "proof": {
+          "slug": "electronics-audio-best-general",
+          "text": "무선 이어폰 추천해 줘",
+          "first": 2,
+          "hits": 3,
+          "valid": 6,
+          "leaderFirst": 1
+        },
         "name": "Sony WF-1000XM6",
         "slug": "sony-wf-1000xm6-2",
         "rank": 4,
         "affinity": [56, 84, 81, 88, 44, 0],
         "mentions": 33,
         "topName": "Apple AirPods Pro 3",
-        "topMentions": 42,
-        "previousRank": 3
+        "topMentions": 42
       },
       {
+        "previousRank": 4,
+        "proof": {
+          "slug": "noise-cancelling-headphones-available-ko",
+          "text": "가장 좋은 노이즈 캔슬링 헤드폰은?",
+          "first": 5,
+          "hits": 5,
+          "valid": 6,
+          "leaderFirst": 0
+        },
         "name": "소니 WH-1000XM6",
         "slug": "소니-wh-1000xm6",
         "rank": 3,
         "affinity": [58, 77, 66, 100, 83, 14],
         "mentions": 32,
         "topName": "Apple AirPods Pro 3",
-        "topMentions": 42,
-        "previousRank": 4
+        "topMentions": 42
       },
       {
+        "previousRank": 2,
+        "proof": {
+          "slug": "electronics-audio-best-general",
+          "text": "무선 이어폰 추천해 줘",
+          "first": 1,
+          "hits": 5,
+          "valid": 6,
+          "leaderFirst": 1
+        },
         "name": "Samsung Galaxy Buds 4 Pro",
         "slug": "samsung-galaxy-buds-4-pro-2",
         "rank": 2,
         "affinity": [100, 62, 51, 47, 61, 35],
         "mentions": 42,
         "topName": "Apple AirPods Pro 3",
-        "topMentions": 42,
-        "previousRank": 2
+        "topMentions": 42
       },
       {
+        "previousRank": 1,
+        "proof": {
+          "slug": "electronics-audio-best-general-3",
+          "text": "노이즈캔슬링 잘 되는 무선 이어폰 뭐야?",
+          "first": 2,
+          "hits": 6,
+          "valid": 6,
+          "leaderFirst": 2
+        },
         "name": "Apple AirPods Pro 3",
         "slug": "apple-airpods-pro-3-2",
         "rank": 1,
         "affinity": [56, 100, 70, 47, 100, 29],
         "mentions": 42,
         "topName": "Apple AirPods Pro 3",
-        "topMentions": 42,
-        "previousRank": 1
+        "topMentions": 42
+      }
+    ]
+  ],
+  "questionCount": 48,
+  "tracking": [
+    [
+      {
+        "slug": "맘스터치",
+        "rank": 1
+      },
+      {
+        "slug": "샐러디",
+        "rank": 2
+      },
+      {
+        "slug": "버거킹",
+        "rank": 3
+      },
+      {
+        "slug": "동대문-엽기떡볶이",
+        "rank": 4
+      },
+      {
+        "slug": "bbq",
+        "rank": 5
+      },
+      {
+        "slug": "bhc",
+        "rank": 6
+      },
+      {
+        "slug": "탕화쿵푸마라탕",
+        "rank": 7
+      },
+      {
+        "slug": "교촌치킨",
+        "rank": 8
+      },
+      {
+        "slug": "신전떡볶이",
+        "rank": 9
+      },
+      {
+        "slug": "파파존스",
+        "rank": 10
+      }
+    ],
+    [
+      {
+        "slug": "레고",
+        "rank": 1
+      },
+      {
+        "slug": "스마트베어-튤립-사운드북",
+        "rank": 2
+      },
+      {
+        "slug": "피셔프라이스",
+        "rank": 3
+      },
+      {
+        "slug": "플랜토이즈-plantoys",
+        "rank": 4
+      },
+      {
+        "slug": "하페",
+        "rank": 5
+      },
+      {
+        "slug": "레고-듀플로-lego-duplo",
+        "rank": 6
+      },
+      {
+        "slug": "블루래빗",
+        "rank": 7
+      },
+      {
+        "slug": "타이니-러브-모빌",
+        "rank": 8
+      },
+      {
+        "slug": "grimm-s-그림스",
+        "rank": 9
+      },
+      {
+        "slug": "숲소리",
+        "rank": 10
+      }
+    ],
+    [
+      {
+        "slug": "기생충",
+        "rank": 1
+      },
+      {
+        "slug": "살인의-추억",
+        "rank": 2
+      },
+      {
+        "slug": "극한직업",
+        "rank": 3
+      },
+      {
+        "slug": "올드보이",
+        "rank": 4
+      },
+      {
+        "slug": "명량",
+        "rank": 5
+      },
+      {
+        "slug": "국제시장",
+        "rank": 6
+      },
+      {
+        "slug": "왕과-사는-남자",
+        "rank": 7
+      },
+      {
+        "slug": "곡성",
+        "rank": 8
+      },
+      {
+        "slug": "추격자",
+        "rank": 9
+      },
+      {
+        "slug": "파묘",
+        "rank": 10
+      }
+    ],
+    [
+      {
+        "slug": "카카오뱅크",
+        "rank": 1
+      },
+      {
+        "slug": "토스뱅크",
+        "rank": 2
+      },
+      {
+        "slug": "kb국민은행",
+        "rank": 3
+      },
+      {
+        "slug": "신한은행",
+        "rank": 4
+      },
+      {
+        "slug": "하나은행",
+        "rank": 5
+      },
+      {
+        "slug": "케이뱅크",
+        "rank": 6
+      },
+      {
+        "slug": "우리은행",
+        "rank": 7
+      },
+      {
+        "slug": "ibk기업은행",
+        "rank": 8
+      },
+      {
+        "slug": "다올저축은행",
+        "rank": 9
+      },
+      {
+        "slug": "nh농협은행",
+        "rank": 10
+      }
+    ],
+    [
+      {
+        "slug": "jaksim-study-cafe",
+        "rank": 1
+      },
+      {
+        "slug": "르하임스터디카페",
+        "rank": 2
+      },
+      {
+        "slug": "toz-study-cafe",
+        "rank": 3
+      },
+      {
+        "slug": "chosim-study-cafe",
+        "rank": 4
+      },
+      {
+        "slug": "멘토즈-스터디카페",
+        "rank": 5
+      },
+      {
+        "slug": "그린램프라이브러리",
+        "rank": 6
+      },
+      {
+        "slug": "플랜트-스터디카페",
+        "rank": 7
+      },
+      {
+        "slug": "잇올-스파르타",
+        "rank": 8
+      },
+      {
+        "slug": "랭스터디카페",
+        "rank": 9
+      },
+      {
+        "slug": "화이트펜슬-스터디카페",
+        "rank": 10
+      }
+    ],
+    [
+      {
+        "slug": "스마트스토어",
+        "rank": 1
+      },
+      {
+        "slug": "cafe24",
+        "rank": 2
+      },
+      {
+        "slug": "shopify-2",
+        "rank": 3
+      },
+      {
+        "slug": "아임웹",
+        "rank": 4
+      },
+      {
+        "slug": "쿠팡",
+        "rank": 5
+      },
+      {
+        "slug": "네이버-라이브-쇼핑",
+        "rank": 6
+      },
+      {
+        "slug": "카카오-쇼핑라이브",
+        "rank": 7
+      },
+      {
+        "slug": "woocommerce-2",
+        "rank": 8
+      },
+      {
+        "slug": "쇼피",
+        "rank": 9
+      },
+      {
+        "slug": "ebay-2",
+        "rank": 10
+      }
+    ],
+    [
+      {
+        "slug": "apple-airpods-pro-3-2",
+        "rank": 1
+      },
+      {
+        "slug": "samsung-galaxy-buds-4-pro-2",
+        "rank": 2
+      },
+      {
+        "slug": "소니-wh-1000xm6",
+        "rank": 3
+      },
+      {
+        "slug": "sony-wf-1000xm6-2",
+        "rank": 4
+      },
+      {
+        "slug": "bose-quietcomfort-ultra-headphones-2nd-gen",
+        "rank": 5
+      },
+      {
+        "slug": "샥즈-오픈런-프로-2",
+        "rank": 6
+      },
+      {
+        "slug": "bose-quietcomfort-ultra-earbuds-2nd-gen-2",
+        "rank": 7
+      },
+      {
+        "slug": "sennheiser-hd-800-s-2",
+        "rank": 8
+      },
+      {
+        "slug": "앤커-p31i",
+        "rank": 9
+      },
+      {
+        "slug": "airpods-max-2",
+        "rank": 10
       }
     ]
   ]

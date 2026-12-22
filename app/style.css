@@ -683,9 +683,16 @@ footer nav {
   line-height: 1.6;
 }
 .verdict h2 {
-  margin: 6px 0 12px;
+  margin: 6px 0 4px;
   font-size: clamp(23px, 5.5vw, 32px);
   outline: none;
+}
+.tasteLine {
+  margin: 0 0 12px;
+  color: #e9c991;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 .shift {
   display: block;

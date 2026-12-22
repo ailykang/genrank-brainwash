@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 import {
   calendar,
-  crossings,
+  replayFor,
   discovery,
   liftBaseline,
   settle,
@@ -18,6 +18,7 @@ import {
   type Choice,
   type Quiz,
   type Receipt,
+  type Replay,
 } from "@/lib/quiz";
 import type { FallbackReason } from "@/lib/quiz-cache";
 import { Frame, Barcode } from "./frame";
@@ -80,7 +81,6 @@ export function Test({
     );
     return (
       <Report
-        choices={quiz.choices}
         fallbackReason={fallbackReason}
         retryAt={retryAt}
         receipt={{
@@ -89,6 +89,7 @@ export function Test({
           picks,
           questionCount: quiz.questionCount,
           lift: liftBaseline(quiz.choices, picks),
+          replay: replayFor(quiz.choices, picks),
         }}
       />
     );
@@ -373,11 +374,12 @@ function Discovery({
           <>분야 1위를 고른 장면 {picks.filter((v) => v.rank === 1).length}개</>
         )}
       </h2>
+      <p className="tasteLine">AI 추천을 보기 전, 내가 먼저 고른 취향</p>
       {d.compared > 0 && (
         <p className="held">
-          같은 선택 {d.compared}개로 비교하면, 분야 1위는{" "}
+          내 선택 {d.compared}개 중 분야 1위{" "}
           <b>
-            전주 {d.before}개 → {weekName(week)} {d.now}개
+            전주 {d.before}개 → {d.now}개
           </b>
         </p>
       )}
@@ -400,8 +402,8 @@ function Discovery({
       )}
       {!q && (
         <p className="noProof">
-          이 기록에는 질문별 추천 근거가 없어 분야 순위만 비교했어요. 아래에서
-          관련 질문을 열어 볼 수 있어요.
+          이 기록에 남아 있는 분야 순위를 비교했어요. 아래의 관련 질문은 해당
+          분야를 살펴보기 위한 참고 링크예요.
         </p>
       )}
       {q && (
@@ -417,8 +419,8 @@ function Discovery({
             <b>{item.name}</b> · {topics[selected][1]} {item.rank}위
           </p>
           <p>
-            이 질문의 정상 답변 {q.valid}건 중 {q.hits}건에 등장했고 {q.first}
-            건에서 첫 추천을 받았어요.
+            정상 답변 {q.valid}건 중 {q.hits}건에 등장했고 {q.first}건에서 첫
+            추천을 받았어요.
             {item.rank !== 1 && (
               <>
                 {" "}
@@ -447,16 +449,13 @@ function Discovery({
 }
 
 function Crossings({
-  choices,
-  picks,
+  replay,
+  change,
 }: {
-  choices: Choice[][];
-  picks: Choice[];
+  replay: Replay;
+  change: (r: Replay) => void;
 }) {
-  const pairs = crossings(choices, picks);
-  const [index, setIndex] = useState(0);
-  const [past, setPast] = useState(false);
-  if (!pairs.length) return null;
+  const { pairs, index, past } = replay;
   const { i, pick, other, before, after } = pairs[index];
   const gap = past ? before : after;
   return (
@@ -470,7 +469,10 @@ function Crossings({
         >
           {topics[i][1]} ↗
         </a>
-        <button type="button" onClick={() => setPast(!past)}>
+        <button
+          type="button"
+          onClick={() => change({ ...replay, past: !past })}
+        >
           {past ? "이번 주 보기 →" : "← 전주로 돌리기"}
         </button>
       </div>
@@ -495,8 +497,7 @@ function Crossings({
           type="button"
           className="nextPair"
           onClick={() => {
-            setIndex((index + 1) % pairs.length);
-            setPast(false);
+            change({ pairs, index: (index + 1) % pairs.length, past: false });
           }}
         >
           다른 두 보기 비교하기　{index + 1} / {pairs.length} →
@@ -572,13 +573,11 @@ function Forecast({
 
 export function Report({
   receipt,
-  choices,
   shared = false,
   fallbackReason,
   retryAt,
 }: {
   receipt: Receipt;
-  choices?: Choice[][];
   shared?: boolean;
   fallbackReason?: FallbackReason;
   retryAt?: number;
@@ -589,7 +588,12 @@ export function Report({
   const [selected, choose] = useState(
     receipt.selected ?? discovery(picks).question,
   );
-  const output = selected >= 0 ? { ...receipt, selected } : receipt;
+  const [replay, setReplay] = useState(receipt.replay);
+  const output = {
+    ...receipt,
+    replay,
+    selected: selected >= 0 ? selected : undefined,
+  };
   const [notice, setNotice] = useState("");
   const [fallback, setFallback] = useState("");
   const [comparison, setComparison] = useState("");
@@ -706,7 +710,16 @@ export function Report({
             ＋ 다음 주 월요일 캘린더에 추가
           </button>
         )}
-        {choices && <Crossings choices={choices} picks={picks} />}
+        {replay && (
+          <Crossings
+            replay={replay}
+            change={(next) => {
+              setReplay(next);
+              setFallback("");
+              setNotice("");
+            }}
+          />
+        )}
         {!shared && <Forecast receipt={receipt} remind={remind} />}
         <nav className="resultTopNav" aria-label="결과 상단 빠른 이동">
           <a href="/" className="topNavBtn">

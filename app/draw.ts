@@ -90,16 +90,17 @@ export async function draw(receipt: Receipt): Promise<Blob> {
     700,
     silver,
   );
-  text(pick.name, 270, 154, 30, 900);
+  text(pick.name, 270, 149, 28, 900);
   text(
     (pick.previousRank ? "전주 " + pick.previousRank + "위 → " : "") +
       (pick.rank ? pick.rank + "위" : "순위 미집계"),
     270,
-    196,
-    30,
+    183,
+    27,
     850,
     gold,
   );
+  text("AI 추천을 보기 전, 내가 먼저 고른 취향", 270, 207, 13, 600, silver);
   if (item?.proof) {
     text(item.proof.text, 270, 232, 17, 750);
     text(

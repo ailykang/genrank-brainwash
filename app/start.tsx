@@ -1,5 +1,6 @@
 import { loadQuiz } from "@/lib/data";
-import { unpack } from "@/lib/quiz";
+import { restoreReceipt, unpack } from "@/lib/quiz";
+import bundled from "@/lib/quiz-fallback.json";
 import { Test, Report } from "./test";
 import { Notice } from "./frame";
 
@@ -15,7 +16,7 @@ export async function Start({
   if (shared !== undefined) {
     const receipt = unpack(shared);
     return receipt ? (
-      <Report receipt={receipt} shared />
+      <Report receipt={restoreReceipt(receipt, bundled)} shared />
     ) : (
       <Notice text="결과 링크가 잘렸거나 올바르지 않아요." />
     );

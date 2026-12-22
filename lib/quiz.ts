@@ -81,6 +81,14 @@ export type Receipt = {
   questionCount?: number;
   lift?: { more: number; total: number };
   selected?: number;
+  replay?: Replay;
+};
+
+type Rival = Pick<Choice, "slug" | "name" | "rank" | "previousRank">;
+export type Replay = {
+  pairs: ReturnType<typeof crossings>;
+  index: number;
+  past: boolean;
 };
 
 export const day = 86400000;
@@ -249,11 +257,27 @@ export function pack(r: Receipt): string {
               : []),
         ]),
         r.questionCount ?? 0,
-        ...(r.selected !== undefined
-          ? [r.lift ?? null, r.selected]
-          : r.lift
-            ? [r.lift]
-            : []),
+        ...(r.replay
+          ? [
+              r.lift ?? null,
+              r.selected ?? null,
+              [
+                r.replay.index,
+                r.replay.past,
+                r.replay.pairs.map(({ i, other: o }) => [
+                  i,
+                  o.name,
+                  o.slug,
+                  o.rank,
+                  o.previousRank,
+                ]),
+              ],
+            ]
+          : r.selected !== undefined
+            ? [r.lift ?? null, r.selected]
+            : r.lift
+              ? [r.lift]
+              : []),
       ]
     : [
         1,
@@ -269,6 +293,10 @@ export function pack(r: Receipt): string {
     .replaceAll("+", "-")
     .replaceAll("/", "_")
     .replace(/=+$/, "");
+  if (packed.length > 5000 && r.replay && r.replay.pairs.length > 1) {
+    const { pairs, index, past } = r.replay;
+    return pack({ ...r, replay: { pairs: [pairs[index]], index: 0, past } });
+  }
   if (packed.length > 5000 && r.picks.some((p) => p.proof)) {
     // Keep the strongest question in exceptionally long legacy URLs.
     const saved = r.picks.filter((p) => p.proof).length;
@@ -295,8 +323,17 @@ export function unpack(input: string): Receipt | null {
       new TextDecoder("utf8", { fatal: true }).decode(bytes),
     );
     if (!Array.isArray(parsed)) return null;
-    const [v, week, models, items, questionCount, packedLift, selected] =
-      parsed;
+    const [
+      v,
+      week,
+      models,
+      items,
+      questionCount,
+      packedLift,
+      selection,
+      replayData,
+    ] = parsed;
+    const selected = selection === null && replayData ? undefined : selection;
     const lift = packedLift ?? undefined;
     if (
       lift !== undefined &&
@@ -385,6 +422,10 @@ export function unpack(input: string): Receipt | null {
       }
       return { name, slug, rank, affinity };
     });
+    const replay =
+      replayData === undefined ? undefined : readReplay(replayData, picks);
+    if (replayData !== undefined && (!replay || v !== 2 || !questionCount))
+      return null;
     if (v === 2 && questionCount !== undefined) {
       if (
         !validCount(questionCount) ||
@@ -400,6 +441,7 @@ export function unpack(input: string): Receipt | null {
             questionCount,
             ...(lift ? { lift } : {}),
             ...(selected !== undefined ? { selected } : {}),
+            ...(replay ? { replay } : {}),
           }
         : { week, models, picks };
     }
@@ -446,7 +488,7 @@ export function discovery(picks: Choice[]) {
 }
 
 // Only compare two choices from the same topic and with both weeks observed.
-export function crossings(choices: Choice[][], picks: Choice[]) {
+export function crossings(choices: Rival[][], picks: Choice[]) {
   return picks
     .flatMap((pick, i) => {
       const old = pick.previousRank;
@@ -467,6 +509,87 @@ export function crossings(choices: Choice[][], picks: Choice[]) {
     .sort(
       (a, b) => Math.abs(b.before - b.after) - Math.abs(a.before - a.after),
     );
+}
+
+// Keep only actual reversals. Neither a shared link nor a later measurement
+// should change the saved week's order or pull another week's data into it.
+export function replayFor(
+  choices: Rival[][],
+  picks: Choice[],
+): Replay | undefined {
+  const pairs = crossings(choices, picks);
+  return pairs.length ? { pairs, index: 0, past: false } : undefined;
+}
+
+function readReplay(raw: unknown, picks: Choice[]): Replay | undefined {
+  if (!Array.isArray(raw) || raw.length !== 3) return;
+  const [index, past, rows] = raw;
+  if (
+    !Array.isArray(rows) ||
+    rows.length > 3 * topics.length ||
+    !validCount(index) ||
+    index >= rows.length ||
+    typeof past !== "boolean"
+  )
+    return;
+  const groups: Rival[][] = picks.map(() => []);
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 5) return;
+    const [i, name, slug, rank, previousRank] = row;
+    if (
+      !validCount(i) ||
+      !groups[i] ||
+      groups[i].length >= 3 ||
+      !validText(name) ||
+      !validText(slug) ||
+      /[\\/?#]/.test(slug) ||
+      slug === "." ||
+      slug === ".." ||
+      groups[i].some((o) => o.slug === slug) ||
+      !validCount(rank) ||
+      !rank ||
+      rank > 10 ||
+      !validCount(previousRank) ||
+      !previousRank
+    )
+      return;
+    groups[i].push({ name, slug, rank, previousRank });
+  }
+  const pairs = crossings(groups, picks);
+  if (pairs.length !== rows.length) return;
+  return { pairs, index, past };
+}
+
+// Older links carry only the picks. Enrich them only when the edition,
+// topic and measured ranks all match a known snapshot.
+export function restoreReceipt(receipt: Receipt, quiz: Quiz): Receipt {
+  if (
+    receipt.week !== quiz.week ||
+    receipt.questionCount !== quiz.questionCount ||
+    receipt.models.some((m, i) => m !== quiz.models[i])
+  )
+    return receipt;
+  const stored = receipt.picks.map((p, i) =>
+    quiz.choices[i].find(
+      (o) =>
+        o.slug === p.slug &&
+        o.name === p.name &&
+        o.rank === p.rank &&
+        o.previousRank === p.previousRank &&
+        o.topName === p.topName &&
+        o.mentions === p.mentions &&
+        o.topMentions === p.topMentions,
+    ),
+  );
+  if (stored.some((o) => !o)) return receipt;
+  const picks = receipt.picks.map((p, i) =>
+    p.proof ? p : { ...p, proof: stored[i]?.proof },
+  );
+  return {
+    ...receipt,
+    picks,
+    replay: receipt.replay ?? replayFor(quiz.choices, picks),
+  };
 }
 
 export type Prediction = Pick<Choice, "slug" | "name" | "rank"> & {
