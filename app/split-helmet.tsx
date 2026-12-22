@@ -22,6 +22,8 @@ export function SplitHelmet({
   const notified = useRef(skip);
   const virtualScroll = useRef(0);
   const touchStartY = useRef<number | null>(null);
+  // 슬라이드 시간. 모션 축소 설정이면 0ms로 바로 연다(인트로 화면 자체는 유지)
+  const [motionMs, setMotionMs] = useState(800);
 
   function openNow() {
     setOpened(true);
@@ -33,6 +35,9 @@ export function SplitHelmet({
   }
 
   useEffect(() => {
+    setMotionMs(
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800,
+    );
     if (skip) {
       setOpened(true);
       setProgress(1);
@@ -132,16 +137,39 @@ export function SplitHelmet({
   }, [skip]);
 
   const ratio = opened ? 1 : progress;
-  const leftStyle = opened
-    ? undefined
-    : {
-        transform: `translate3d(${(-100 * ratio).toFixed(2)}%, 0, 0)`,
-      };
-  const rightStyle = opened
-    ? undefined
-    : {
-        transform: `translate3d(${(100 * ratio).toFixed(2)}%, 0, 0)`,
-      };
+  const slide = `transform ${motionMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+  const leftStyle = {
+    transform: `translateX(${(-100 * ratio).toFixed(2)}%)`,
+    transition: slide,
+  };
+  const rightStyle = {
+    transform: `translateX(${(100 * ratio).toFixed(2)}%)`,
+    transition: slide,
+  };
+  // 헬멧 크기: 모바일은 기존과 같고, 1440px 이상 PC에서는 커진다
+  const helmetImgStyle = { width: "min(49vw, clamp(310px, 30vw, 520px))" };
+  // 틈 뒤에서 떠오르는 제목: 실버→샴페인 골드 그라데이션, 무지개 네온 없음
+  const titleDelay = motionMs ? 200 : 0;
+  const titleStyle: React.CSSProperties = {
+    position: "absolute",
+    left: "50%",
+    top: "50%",
+    margin: 0,
+    whiteSpace: "nowrap",
+    pointerEvents: "none",
+    fontSize: "clamp(22px, 3.2vw, 44px)",
+    fontWeight: 700,
+    letterSpacing: "0.08em",
+    background: "linear-gradient(180deg, #f7f3ea 0%, #e6c98a 50%, #b8925a 100%)",
+    WebkitBackgroundClip: "text",
+    backgroundClip: "text",
+    color: "transparent",
+    filter:
+      "drop-shadow(0 0 12px rgba(228, 184, 95, 0.4)) drop-shadow(0 0 2px rgba(232, 238, 248, 0.5))",
+    opacity: opened ? 1 : 0,
+    transform: `translate(-50%, -50%) scale(${opened ? 1 : 0.94})`,
+    transition: `opacity ${motionMs}ms ease ${titleDelay}ms, transform ${motionMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${titleDelay}ms`,
+  };
   const fadeStyle = opened
     ? undefined
     : {
@@ -168,7 +196,14 @@ export function SplitHelmet({
         <div
           className={"helmetCurtain" + (opened ? " isOpen" : "")}
           aria-hidden={opened}
+          // 슬라이드가 끝난 뒤에만 가려서(visibility) 이벤트·화면을 막는다
+          style={{ transition: `visibility 0s linear ${opened ? motionMs : 0}ms` }}
         >
+          {/* 패널 아래에 깔린 제목: 패널이 벌어질 때 틈 뒤에서 드러난다 */}
+          <p aria-hidden="true" style={titleStyle}>
+            AI 취향 판독기
+          </p>
+
           {/* 좌반쪽 풀스크린 패널: 3D 브러시드 실버 크롬 아머 (AI) */}
           <div
             className="helmetPanel left"
@@ -181,6 +216,7 @@ export function SplitHelmet({
               width={512}
               height={1024}
               className="helmetHalfImg left"
+              style={helmetImgStyle}
               draggable={false}
               decoding="sync"
               fetchPriority="high"
@@ -199,6 +235,7 @@ export function SplitHelmet({
               width={512}
               height={1024}
               className="helmetHalfImg right"
+              style={helmetImgStyle}
               draggable={false}
               decoding="sync"
               fetchPriority="high"
