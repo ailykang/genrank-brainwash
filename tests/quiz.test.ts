@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   calendar,
+  crossings,
   liftBaseline,
   settle,
   discovery,
@@ -16,6 +17,22 @@ import {
   type Receipt,
 } from "../lib/quiz";
 import { prepare, Missing, type Matrix, type Question } from "../lib/prepare";
+
+test("두 주 모두 순위가 있고 같은 분야 안에서 선후가 바뀐 보기만 찾는다", () => {
+  const pick = { name: "A", slug: "a", rank: 1, previousRank: 2, affinity: [] };
+  const other = { ...pick, name: "B", slug: "b", rank: 2, previousRank: 1 };
+  const stable = { ...pick, slug: "c", rank: 3, previousRank: 4 };
+  const group = [pick, other, stable, { ...other, previousRank: undefined }];
+  assert.deepEqual(crossings([group, [stable]], [pick, stable]), [
+    { i: 0, pick, other, before: -1, after: 1 },
+  ]);
+  assert.equal(crossings([group], [other])[0].after, -1);
+  assert.deepEqual(
+    crossings([group], [{ ...pick, previousRank: undefined }]),
+    [],
+  );
+  assert.deepEqual(crossings([group], [{ ...pick, previousRank: 1 }]), []);
+});
 
 function fixture() {
   const week = "2026-12-20";

@@ -207,7 +207,17 @@ try {
   const facts = await page.locator(".trend").allInnerTexts();
   assert.equal(facts.length, 7);
   console.log("전주 비교", facts.filter((x) => x.includes("→")).length);
-  const currentWeek = await page.locator("time").getAttribute("datetime");
+  const currentWeek = await page
+    .locator(".edition time")
+    .getAttribute("datetime");
+  assert.match(currentWeek, /^\d{4}-\d\d-\d\d$/);
+  const retry = page.locator(".dataNote time");
+  if (await retry.count()) {
+    assert.ok(
+      Number.isFinite(Date.parse(await retry.getAttribute("datetime"))),
+    );
+    console.log("한도 안내", await retry.innerText());
+  }
   const weekBefore = new Date(Date.parse(currentWeek) - 604800000)
     .toISOString()
     .slice(0, 10);
@@ -222,6 +232,21 @@ try {
   // 7개 문항별 카테고리 + 브랜드 직링크(14개) + 언급 건수 격차 + rel/target 확인
   assert.equal(await page.locator(".items a.proofLink").count(), 7);
   assert.equal(await page.locator('.items a[href*="/q/"]').count(), 7);
+  const cross = page.locator(".crossing");
+  if (await cross.count()) {
+    const now = await cross.locator("p").innerText();
+    await cross.locator(".crossBar button").click();
+    const past = await cross.locator("p").innerText();
+    assert.notEqual(now.includes("앞섰어요"), past.includes("앞섰어요"));
+    console.log("순서 역전", past, now);
+    await cross.locator(".crossBar button").click();
+    assert.equal(await cross.locator("p").innerText(), now);
+    if (await cross.locator(".nextPair").count()) {
+      await cross.locator(".nextPair").click();
+      assert.notEqual(await cross.locator("p").innerText(), now);
+    }
+    await fits();
+  }
   const linksBox = await page.locator(".actions").boundingBox();
   assert.ok(
     linksBox && linksBox.y + linksBox.height <= 844,

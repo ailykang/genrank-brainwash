@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props) {
     prompt +
     " " +
     topic +
-    "부터 일곱 가지를 골라 내 취향이 추천된 실제 질문과 한 주간의 순위 변화를 확인하세요.";
+    "부터 일곱 가지를 골라 한 주간의 AI 추천 순위 변화와 관련 질문을 확인하세요.";
   return {
     title,
     description,
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props) {
       title,
       description,
       locale: "ko_KR",
-      images: [{ url: "/og/" + key + ".png?v=2", width: 1200, height: 630 }],
+      images: [{ url: "/og/" + key + ".png?v=3", width: 1200, height: 630 }],
     },
   };
 }

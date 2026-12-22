@@ -28,16 +28,20 @@ async function render() {
     header:before{content:'';width:40px;height:5px;background:linear-gradient(to right,#dbe0ea 50%,#e2bc79 50%);margin-right:14px}
     section{margin:auto 0}
     b{font-size:24px;color:#e9c477;font-weight:700;letter-spacing:.02em}
-    h1{font-size:64px;line-height:1.25;font-weight:900;letter-spacing:-3px;margin:17px 0 22px;text-wrap:balance}
+    h1{font-size:62px;line-height:1.25;font-weight:900;letter-spacing:-3px;margin:17px 0 22px;text-wrap:balance;white-space:pre-line}
     p{font-size:25px;letter-spacing:-1px;color:#c4ccd9}
     footer{font-size:19px;color:#abb5c4;letter-spacing:.04em;font-weight:550}
     </style><body><img src="../public/helmet-full.png" alt=""><main><header>AI 취향 판독기</header>
-    <section><b></b><h1></h1><p>일곱 가지 선택으로 찾는 추천 질문과 순위 변화</p></section>
+    <section><b></b><h1></h1><p>AI 추천 순위의 변화를 확인하고 다음 주를 예측해 보세요</p></section>
     <footer>GENRANK.COM　 /　 한국 주간 지수</footer></main></body></html>`,
     );
     await page.goto(pathToFileURL(resolve(html)).href);
     for (const [key, topic, prompt] of [
-      ["main", "주간 취향 기록", "내 취향이 1순위가 되는 질문은 뭘까?"],
+      [
+        "main",
+        "주간 취향 기록",
+        "내 취향 일곱 가지,\n한 주 새 얼마나 올랐을까?",
+      ],
       ...topics,
     ]) {
       await page.evaluate(

@@ -762,6 +762,40 @@ footer nav {
   color: var(--gold);
   background: #2a2723;
 }
+.crossing {
+  border-top: 1px dashed #3b4557;
+  margin-top: 16px;
+  padding-top: 16px;
+  text-align: left;
+}
+.crossing a,
+.crossing button {
+  color: var(--gold);
+  font-size: 13px;
+}
+.crossing button {
+  min-height: 40px;
+}
+.crossing p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--chrome);
+}
+.crossing p b {
+  color: var(--ink);
+}
+.crossBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.crossBar button {
+  border: 1px solid var(--gold-dim);
+  background: #10141d;
+  border-radius: 8px;
+  padding: 0 12px;
+  margin: 8px 0;
+}
 .forecast label {
   display: block;
   font-size: 16px;

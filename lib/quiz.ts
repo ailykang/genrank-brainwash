@@ -445,6 +445,30 @@ export function discovery(picks: Choice[]) {
   };
 }
 
+// Only compare two choices from the same topic and with both weeks observed.
+export function crossings(choices: Choice[][], picks: Choice[]) {
+  return picks
+    .flatMap((pick, i) => {
+      const old = pick.previousRank;
+      if (!old || !pick.rank || !pick.slug) return [];
+      return choices[i].flatMap((other) => {
+        if (
+          !other.previousRank ||
+          !other.rank ||
+          !other.slug ||
+          other.slug === pick.slug
+        )
+          return [];
+        const before = other.previousRank - old;
+        const after = other.rank - pick.rank;
+        return before * after < 0 ? [{ i, pick, other, before, after }] : [];
+      });
+    })
+    .sort(
+      (a, b) => Math.abs(b.before - b.after) - Math.abs(a.before - a.after),
+    );
+}
+
 export type Prediction = Pick<Choice, "slug" | "name" | "rank"> & {
   topic: number;
   week: string;

@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 import {
   calendar,
+  crossings,
   discovery,
   liftBaseline,
   settle,
@@ -79,6 +80,7 @@ export function Test({
     );
     return (
       <Report
+        choices={quiz.choices}
         fallbackReason={fallbackReason}
         retryAt={retryAt}
         receipt={{
@@ -444,6 +446,66 @@ function Discovery({
   );
 }
 
+function Crossings({
+  choices,
+  picks,
+}: {
+  choices: Choice[][];
+  picks: Choice[];
+}) {
+  const pairs = crossings(choices, picks);
+  const [index, setIndex] = useState(0);
+  const [past, setPast] = useState(false);
+  if (!pairs.length) return null;
+  const { i, pick, other, before, after } = pairs[index];
+  const gap = past ? before : after;
+  return (
+    <section className="crossing">
+      <strong>내 선택과 순서가 뒤바뀐 보기</strong>
+      <div className="crossBar">
+        <a
+          href={source + "/c/" + topics[i][0]}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {topics[i][1]} ↗
+        </a>
+        <button type="button" onClick={() => setPast(!past)}>
+          {past ? "이번 주 보기 →" : "← 전주로 돌리기"}
+        </button>
+      </div>
+      <p aria-live="polite">
+        <b>
+          {pick.name} {past ? pick.previousRank : pick.rank}위
+        </b>{" "}
+        ·{" "}
+        <a
+          href={source + "/e/" + encodeURIComponent(other.slug)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {other.name} {past ? other.previousRank : other.rank}위 ↗
+        </a>
+        <br />
+        {past ? "전주" : "이번 주"}에는 내 선택이 {Math.abs(gap)}계단{" "}
+        {gap > 0 ? "앞섰어요." : "뒤졌어요."}
+      </p>
+      {pairs.length > 1 && (
+        <button
+          type="button"
+          className="nextPair"
+          onClick={() => {
+            setIndex((index + 1) % pairs.length);
+            setPast(false);
+          }}
+        >
+          다른 두 보기 비교하기　{index + 1} / {pairs.length} →
+        </button>
+      )}
+    </section>
+  );
+}
+
 function Forecast({
   receipt,
   remind,
@@ -510,11 +572,13 @@ function Forecast({
 
 export function Report({
   receipt,
+  choices,
   shared = false,
   fallbackReason,
   retryAt,
 }: {
   receipt: Receipt;
+  choices?: Choice[][];
   shared?: boolean;
   fallbackReason?: FallbackReason;
   retryAt?: number;
@@ -642,6 +706,7 @@ export function Report({
             ＋ 다음 주 월요일 캘린더에 추가
           </button>
         )}
+        {choices && <Crossings choices={choices} picks={picks} />}
         {!shared && <Forecast receipt={receipt} remind={remind} />}
         <nav className="resultTopNav" aria-label="결과 상단 빠른 이동">
           <a href="/" className="topNavBtn">
