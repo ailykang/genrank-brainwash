@@ -1,0 +1,10 @@
+.env*
+!.env.example
+.vercel/
+.next/
+node_modules/
+.artifacts/
+*.tsbuildinfo
+*.log
+HANDOFF.md
+next-env.d.ts
