@@ -15,7 +15,6 @@ import {
 import { Frame, Barcode } from "./frame";
 import { SplitHelmet } from "./split-helmet";
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const historyKey = (week: string) => "taste.v1." + week;
 
 export function Test({ quiz, first }: { quiz: Quiz; first: number }) {
@@ -28,6 +27,12 @@ export function Test({ quiz, first }: { quiz: Quiz; first: number }) {
   useEffect(() => {
     if (n > 0) heading.current?.focus({ preventScroll: true });
   }, [n]);
+
+  function focusFirstQuestion() {
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+    });
+  }
 
   if (n === topics.length) {
     const picks = topics.map(
@@ -49,17 +54,28 @@ export function Test({ quiz, first }: { quiz: Quiz; first: number }) {
 
   return (
     <Frame week={quiz.week} questionCount={quiz.questionCount}>
-      <SplitHelmet skip={first > 0 || n > 0} meta={metaLine}>
+      <SplitHelmet
+        skip={first > 0 || n > 0}
+        meta={metaLine}
+        onOpen={focusFirstQuestion}
+      >
         <div className="ticket quiz">
           <div className="quizHead">
             <b>
               <span className="square" /> {name}
             </b>
             <span>
-              <strong>{pad(n + 1)}</strong> / 07
+              <strong>{n + 1}</strong> / {topics.length}
             </span>
           </div>
-          <div className="progress" aria-hidden="true">
+          <div
+            className="progress"
+            role="progressbar"
+            aria-label="테스트 진행률"
+            aria-valuenow={n + 1}
+            aria-valuemin={1}
+            aria-valuemax={topics.length}
+          >
             {topics.map(([key], j) => (
               <i key={key} className={j <= n ? "on" : ""} />
             ))}
@@ -205,6 +221,15 @@ export function Report({
           <Barcode />
         </div>
 
+        <nav className="resultTopNav" aria-label="결과 상단 빠른 이동">
+          <a href="/" className="topNavBtn">
+            ↻ {shared ? "나도 테스트" : "다시 테스트"}
+          </a>
+          <a href="#other-topics" className="topNavBtn">
+            다른 분야 보기 ↓
+          </a>
+        </nav>
+
         <div className="verdict">
           <h2>AI 동조율</h2>
           <strong>
@@ -312,9 +337,34 @@ export function Report({
           </p>
         </details>
 
-        <a className="restart" href="/">
-          {shared ? "나도 테스트하기" : "다시 테스트하기"} →
-        </a>
+        <div className="resultBottomNav">
+          <a className="action primary" href="/">
+            ↻ {shared ? "나도 테스트하기" : "다시 테스트"}
+          </a>
+          <a
+            className="action"
+            href={source}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GenRank.com 순위 ↗
+          </a>
+        </div>
+
+        <section
+          id="other-topics"
+          className="otherTopics"
+          aria-label="다른 분야 보기"
+        >
+          <p className="otherTopicsTitle">다른 분야부터 바로 시작하기</p>
+          <nav className="topicChips">
+            {topics.map(([key, topicName]) => (
+              <a href={"/quiz/" + key} key={key} className="topicChip">
+                {topicName} →
+              </a>
+            ))}
+          </nav>
+        </section>
       </article>
     </Frame>
   );

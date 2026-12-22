@@ -82,16 +82,29 @@ try {
     assert.ok(ok, "가로 넘침 발생");
   }
 
-  // 1. 스플릿 헬멧 인트로 닫힘 상태 390x844 확인 및 캡처
+  // 1. 스플릿 헬멧 인트로 닫힘 상태 390x844 확인 (스크롤 없이 버튼·힌트 노출) 및 캡처
   await page.locator(".helmetButton").waitFor({ timeout: 15000 });
+  await page.locator(".helmetHint").waitFor({ timeout: 5000 });
+  const btnBox = await page.locator(".helmetButton").boundingBox();
+  const hintBox = await page.locator(".helmetHint").boundingBox();
+  assert.ok(btnBox && btnBox.y + btnBox.height <= 844, "시작 버튼이 첫 화면 아래로 벗어남");
+  assert.ok(hintBox && hintBox.y + hintBox.height <= 844, "스크롤 힌트가 첫 화면 아래로 벗어남");
   await fits();
   await capture("mobile-intro");
 
-  // 2. 헬멧 열기 클릭 → 좌/우 갈라짐 + 설문지 노출 + 가로 넘침 0 확인
+  // 2. 헬멧 열기 클릭 → 좌/우 갈라짐 + 1번 문항 포커스 + 가로 넘침 0 확인
   await page.locator(".helmetButton").click();
   await delay(500);
   await fits();
   await page.locator(".option").first().waitFor({ timeout: 10000 });
+  const focusedQ1 = await page.evaluate(() =>
+    document.activeElement?.matches(".quiz h2"),
+  );
+  assert.ok(focusedQ1, "헬멧 열기 후 1번 문항 포커스 누락");
+  assert.equal(
+    await page.locator(".progress").getAttribute("aria-valuenow"),
+    "1",
+  );
   await capture("mobile");
 
   const week = await page.locator(".edition").innerText();
@@ -100,6 +113,10 @@ try {
   for (let i = 0; i < 7; i++) {
     const answers = page.locator(".option");
     assert.equal(await answers.count(), 4);
+    assert.equal(
+      await page.locator(".progress").getAttribute("aria-valuenow"),
+      String(i + 1),
+    );
     await fits();
     if (i === 1) {
       await page.locator(".back").click();
@@ -107,12 +124,19 @@ try {
         await page.locator(".quiz h2").innerText(),
         "오늘 점심, 어디서 먹을까요?",
       );
+      assert.equal(
+        await page.locator(".progress").getAttribute("aria-valuenow"),
+        "1",
+      );
       await answers.nth(1).click();
     }
     await answers.nth([1, 2, 3, 1, 2, 0, 3][i]).click();
   }
   await page.locator(".history").filter({ hasText: "%" }).waitFor();
   await fits();
+  // 결과 상단/하단 다음 행동 확인 (막다른 길 0건)
+  assert.equal(await page.locator(".resultTopNav a").count(), 2);
+  assert.equal(await page.locator("#other-topics .topicChip").count(), 7);
   await capture("receipt");
 
   const currentWeek = await page.locator("time").getAttribute("datetime");

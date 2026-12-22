@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * 자체 제작 오리지널 반반 바이저/로봇 헤드 SVG + 스크롤/탭 스플릿 인트로.
@@ -10,25 +10,37 @@ import { useEffect, useState } from "react";
 export function SplitHelmet({
   skip = false,
   meta,
+  onOpen,
   children,
 }: {
   skip?: boolean;
   meta: string;
+  onOpen?: () => void;
   children: React.ReactNode;
 }) {
   const [opened, setOpened] = useState(skip);
   const [progress, setProgress] = useState(skip ? 1 : 0);
+  const notified = useRef(skip);
+
+  function openNow() {
+    setOpened(true);
+    setProgress(1);
+    if (!notified.current) {
+      notified.current = true;
+      onOpen?.();
+    }
+  }
 
   useEffect(() => {
     if (skip) {
       setOpened(true);
       setProgress(1);
+      notified.current = true;
       return;
     }
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches) {
-      setOpened(true);
-      setProgress(1);
+      openNow();
       return;
     }
     let raf = 0;
@@ -38,7 +50,7 @@ export function SplitHelmet({
         raf = 0;
         const p = Math.min(1, Math.max(0, window.scrollY / 140));
         setProgress(p);
-        if (p >= 0.72) setOpened(true);
+        if (p >= 0.72) openNow();
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -239,17 +251,12 @@ export function SplitHelmet({
           <button
             type="button"
             className="helmetButton"
-            onClick={() => {
-              setOpened(true);
-              setProgress(1);
-            }}
+            onClick={openNow}
             tabIndex={opened ? -1 : 0}
           >
-            시작하기 · 헬멧 열기
+            터치해서 바로 시작
           </button>
-          <span className="helmetHint" aria-hidden="true">
-            ↓ 아래로 스크롤하거나 눌러서 열기
-          </span>
+          <span className="helmetHint">↓ 스크롤해서 헬멧 열기</span>
         </div>
       </div>
     </div>
