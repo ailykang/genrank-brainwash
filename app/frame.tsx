@@ -1,4 +1,4 @@
-import { source, topics, weekName } from "@/lib/quiz";
+import { source, sunday, topics, weekName } from "@/lib/quiz";
 
 export function Frame({
   week,
@@ -11,6 +11,7 @@ export function Frame({
   questionCount?: number;
   report?: boolean;
 }) {
+  const archived = week && week < sunday();
   const wk = week ? weekName(week) : "이번 주";
   return (
     <main>
@@ -21,7 +22,7 @@ export function Frame({
         <div className="headerRight">
           <span className="edition">
             {week ? (
-              <time dateTime={week}>{wk} 실측</time>
+              <time dateTime={week}>{wk} {archived ? "저장본" : "실측"}</time>
             ) : (
               "주간 실데이터 테스트"
             )}
@@ -50,7 +51,7 @@ export function Frame({
             </h1>
             <p className="lead">출근길 음악부터 잠들기 전 영화까지, 하루의 일곱 장면.</p>
             <p className="lead">
-              이번 주 6개 AI(ChatGPT·Claude·Gemini·네이버 AI 등)의 실제 1위와
+              {archived ? wk : "이번 주"} 6개 AI(ChatGPT·Claude·Gemini·네이버 AI 등)의 실제 1위와
               내 선택을 맞붙여 보는 테스트{" "}
               <span className="leadMeta">
                 (GenRank.com {wk} 실데이터 기반)

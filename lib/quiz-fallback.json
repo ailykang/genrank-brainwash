@@ -1,0 +1,308 @@
+{
+  "week": "2026-12-20",
+  "models": [
+    "GPT-6 Luna",
+    "Naver AI Briefing",
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Tab"
+  ],
+  "questionCount": 48,
+  "choices": [
+    [
+      {
+        "name": "샐러디",
+        "slug": "샐러디",
+        "rank": 2,
+        "affinity": [88, 65, 70, 70, 70, 14],
+        "mentions": 22,
+        "topName": "맘스터치",
+        "topMentions": 39,
+        "previousRank": 4
+      },
+      {
+        "name": "맘스터치",
+        "slug": "맘스터치",
+        "rank": 1,
+        "affinity": [70, 70, 70, 70, 100, 56],
+        "mentions": 39,
+        "topName": "맘스터치",
+        "topMentions": 39,
+        "previousRank": 1
+      },
+      {
+        "name": "동대문 엽기떡볶이",
+        "slug": "동대문-엽기떡볶이",
+        "rank": 4,
+        "affinity": [47, 65, 80, 70, 70, 14],
+        "mentions": 22,
+        "topName": "맘스터치",
+        "topMentions": 39,
+        "previousRank": 3
+      },
+      {
+        "name": "버거킹",
+        "slug": "버거킹",
+        "rank": 3,
+        "affinity": [77, 65, 40, 70, 70, 56],
+        "mentions": 24,
+        "topName": "맘스터치",
+        "topMentions": 39,
+        "previousRank": 2
+      }
+    ],
+    [
+      {
+        "name": "피셔프라이스",
+        "slug": "피셔프라이스",
+        "rank": 3,
+        "affinity": [47, 52, 47, 54, 61, 23],
+        "mentions": 29,
+        "topName": "레고",
+        "topMentions": 38,
+        "previousRank": 3
+      },
+      {
+        "name": "스마트베어 튤립 사운드북",
+        "slug": "스마트베어-튤립-사운드북",
+        "rank": 2,
+        "affinity": [70, 100, 84, 70, 35, 0],
+        "mentions": 30,
+        "topName": "레고",
+        "topMentions": 38,
+        "previousRank": 1
+      },
+      {
+        "name": "레고",
+        "slug": "레고",
+        "rank": 1,
+        "affinity": [88, 100, 100, 100, 74, 100],
+        "mentions": 38,
+        "topName": "레고",
+        "topMentions": 38,
+        "previousRank": 2
+      },
+      {
+        "name": "플랜토이즈 (PlanToys)",
+        "slug": "플랜토이즈-plantoys",
+        "rank": 4,
+        "affinity": [77, 70, 31, 39, 52, 12],
+        "mentions": 24,
+        "topName": "레고",
+        "topMentions": 38,
+        "previousRank": 6
+      }
+    ],
+    [
+      {
+        "name": "올드보이",
+        "slug": "올드보이",
+        "rank": 4,
+        "affinity": [38, 38, 64, 51, 51, 49],
+        "mentions": 45,
+        "topName": "기생충",
+        "topMentions": 62,
+        "previousRank": 4
+      },
+      {
+        "name": "극한직업",
+        "slug": "극한직업",
+        "rank": 3,
+        "affinity": [25, 70, 38, 72, 66, 49],
+        "mentions": 45,
+        "topName": "기생충",
+        "topMentions": 62,
+        "previousRank": 3
+      },
+      {
+        "name": "살인의 추억",
+        "slug": "살인의-추억",
+        "rank": 2,
+        "affinity": [87, 25, 100, 85, 57, 21],
+        "mentions": 47,
+        "topName": "기생충",
+        "topMentions": 62,
+        "previousRank": 2
+      },
+      {
+        "name": "기생충",
+        "slug": "기생충",
+        "rank": 1,
+        "affinity": [100, 81, 100, 100, 100, 100],
+        "mentions": 62,
+        "topName": "기생충",
+        "topMentions": 62,
+        "previousRank": 1
+      }
+    ],
+    [
+      {
+        "name": "카카오뱅크",
+        "slug": "카카오뱅크",
+        "rank": 1,
+        "affinity": [100, 85, 100, 94, 92, 83],
+        "mentions": 100,
+        "topName": "카카오뱅크",
+        "topMentions": 100,
+        "previousRank": 2
+      },
+      {
+        "name": "신한은행",
+        "slug": "신한은행",
+        "rank": 4,
+        "affinity": [45, 23, 38, 58, 70, 31],
+        "mentions": 68,
+        "topName": "카카오뱅크",
+        "topMentions": 100,
+        "previousRank": 4
+      },
+      {
+        "name": "KB국민은행",
+        "slug": "kb국민은행",
+        "rank": 3,
+        "affinity": [35, 42, 47, 91, 81, 100],
+        "mentions": 84,
+        "topName": "카카오뱅크",
+        "topMentions": 100,
+        "previousRank": 3
+      },
+      {
+        "name": "토스뱅크",
+        "slug": "토스뱅크",
+        "rank": 2,
+        "affinity": [80, 91, 73, 85, 66, 61],
+        "mentions": 99,
+        "topName": "카카오뱅크",
+        "topMentions": 100,
+        "previousRank": 1
+      }
+    ],
+    [
+      {
+        "name": "르하임스터디카페",
+        "slug": "르하임스터디카페",
+        "rank": 2,
+        "affinity": [28, 45, 38, 41, 52, 56],
+        "mentions": 44,
+        "topName": "Jaksim Study Cafe",
+        "topMentions": 70,
+        "previousRank": 2
+      },
+      {
+        "name": "Jaksim Study Cafe",
+        "slug": "jaksim-study-cafe",
+        "rank": 1,
+        "affinity": [100, 100, 87, 100, 100, 100],
+        "mentions": 70,
+        "topName": "Jaksim Study Cafe",
+        "topMentions": 70,
+        "previousRank": 1
+      },
+      {
+        "name": "Chosim Study Cafe",
+        "slug": "chosim-study-cafe",
+        "rank": 4,
+        "affinity": [28, 25, 13, 33, 39, 28],
+        "mentions": 30,
+        "topName": "Jaksim Study Cafe",
+        "topMentions": 70,
+        "previousRank": 4
+      },
+      {
+        "name": "TOZ Study Cafe",
+        "slug": "toz-study-cafe",
+        "rank": 3,
+        "affinity": [72, 19, 70, 33, 35, 42],
+        "mentions": 40,
+        "topName": "Jaksim Study Cafe",
+        "topMentions": 70,
+        "previousRank": 3
+      }
+    ],
+    [
+      {
+        "name": "Shopify",
+        "slug": "shopify-2",
+        "rank": 3,
+        "affinity": [55, 59, 85, 70, 52, 54],
+        "mentions": 73,
+        "topName": "스마트스토어",
+        "topMentions": 83,
+        "previousRank": 3
+      },
+      {
+        "name": "Cafe24",
+        "slug": "cafe24",
+        "rank": 2,
+        "affinity": [90, 44, 52, 100, 57, 70],
+        "mentions": 79,
+        "topName": "스마트스토어",
+        "topMentions": 83,
+        "previousRank": 2
+      },
+      {
+        "name": "스마트스토어",
+        "slug": "스마트스토어",
+        "rank": 1,
+        "affinity": [100, 100, 83, 75, 100, 87],
+        "mentions": 83,
+        "topName": "스마트스토어",
+        "topMentions": 83,
+        "previousRank": 1
+      },
+      {
+        "name": "아임웹",
+        "slug": "아임웹",
+        "rank": 4,
+        "affinity": [35, 26, 39, 75, 41, 45],
+        "mentions": 49,
+        "topName": "스마트스토어",
+        "topMentions": 83,
+        "previousRank": 4
+      }
+    ],
+    [
+      {
+        "name": "Sony WF-1000XM6",
+        "slug": "sony-wf-1000xm6-2",
+        "rank": 4,
+        "affinity": [56, 84, 81, 88, 44, 0],
+        "mentions": 33,
+        "topName": "Apple AirPods Pro 3",
+        "topMentions": 42,
+        "previousRank": 3
+      },
+      {
+        "name": "소니 WH-1000XM6",
+        "slug": "소니-wh-1000xm6",
+        "rank": 3,
+        "affinity": [58, 77, 66, 100, 83, 14],
+        "mentions": 32,
+        "topName": "Apple AirPods Pro 3",
+        "topMentions": 42,
+        "previousRank": 4
+      },
+      {
+        "name": "Samsung Galaxy Buds 4 Pro",
+        "slug": "samsung-galaxy-buds-4-pro-2",
+        "rank": 2,
+        "affinity": [100, 62, 51, 47, 61, 35],
+        "mentions": 42,
+        "topName": "Apple AirPods Pro 3",
+        "topMentions": 42,
+        "previousRank": 2
+      },
+      {
+        "name": "Apple AirPods Pro 3",
+        "slug": "apple-airpods-pro-3-2",
+        "rank": 1,
+        "affinity": [56, 100, 70, 47, 100, 29],
+        "mentions": 42,
+        "topName": "Apple AirPods Pro 3",
+        "topMentions": 42,
+        "previousRank": 1
+      }
+    ]
+  ]
+}

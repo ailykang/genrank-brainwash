@@ -8,3 +8,4 @@ node_modules/
 *.log
 HANDOFF.md
 next-env.d.ts
+apply-codex-patch*.ps1

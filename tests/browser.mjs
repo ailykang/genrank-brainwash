@@ -186,7 +186,7 @@ try {
 
   // 7개 문항별 카테고리 + 브랜드 직링크(14개) + 언급 건수 격차 + rel/target 확인
   assert.equal(await page.locator(".items a").count(), 14);
-  assert.equal(await page.locator(".itemGap").count(), 7);
+  assert.equal(await page.locator(".itemGap:not(.trend)").count(), 7);
   const itemLinks = await page.locator(".items a").evaluateAll((ns) =>
     ns.map((n) => ({
       href: n.getAttribute("href") || "",

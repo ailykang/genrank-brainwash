@@ -1,7 +1,9 @@
 import "server-only";
+import { createQuizLoader } from "./quiz-cache";
+import path from "node:path";
 import { unstable_cache } from "next/cache";
 import { prepare, Missing, type Edition, type Matrix, type Question } from "./prepare";
-import { topics, sunday, type Quiz } from "./quiz";
+import { topics } from "./quiz";
 
 async function get<T>(path: string): Promise<T> {
   const token = process.env.GENRANK_API_KEY;
@@ -20,15 +22,19 @@ const ranks=unstable_cache(
   async (k:string,w:string)=>get<Edition>("categories/"+encodeURIComponent(k)+
     "/rankings?language=ko&limit=10&week="+encodeURIComponent(w)),
   ["rank-by-week"],{revalidate:604800});
+// 429일 때 뒤의 여섯 요청까지 한꺼번에 보내지 않는다.
+async function byTopic<T>(read: (key: string) => Promise<T>) {
+  const first = await read(topics[0][0]);
+  return [first, ...await Promise.all(topics.slice(1).map(([key]) => read(key)))];
+}
+
 type Index = {
   questions: { slug: string; status: string; region_id: string | null }[];
 };
 const index = unstable_cache(
   async (week: string) => {
-    const pages = await Promise.all(
-      topics.map(([key]) =>
-        get<Index>("categories/" + key + "/questions?language=ko"),
-      ),
+    const pages = await byTopic(key =>
+      get<Index>("categories/" + key + "/questions?language=ko"),
     );
     const groups = pages.map((page) =>
       page.questions
@@ -43,13 +49,10 @@ const index = unstable_cache(
 );
 // 날짜를 캐시 키에 포함하여 한국 시간 일요일에 지난 주 결과를 재사용하지 않는다.
 const snapshot = unstable_cache(
-  async (week: string, period: number) => {
-    if (!period) throw Error("time");
+  async (week: string) => {
     const slugs = await index(week);
-    const matrices = await Promise.all(
-      topics.map(([key]) =>
-        get<Matrix>("categories/" + key + "/matrix?language=ko&limit=10"),
-      ),
+    const matrices = await byTopic(key =>
+      get<Matrix>("categories/" + key + "/matrix?language=ko&limit=10"),
     );
     const results: Question[] = [];
     for (let i = 0; i < slugs.length; i += 50) {
@@ -73,37 +76,14 @@ const snapshot = unstable_cache(
         if(e instanceof Error && (e.message==="quota" || e.name==="TimeoutError")) break;
       }
     }
-    return prepare(matrices,results,editions);
+    if (w !== week) throw new Missing();
+    return prepare(matrices, results, editions);
   },
-  ["quiz-v3"],
+  ["quiz-v4"],
   { revalidate: 21600 },
 );
-let pending: { key: string; promise: Promise<Quiz> } | undefined;
-export async function loadQuiz() {
-  const now = new Date();
-  const week = sunday(now),
-    period = Math.floor(+now / 21600000);
-  const key = week + "/" + period;
-  try {
-    if (pending?.key !== key) {
-      pending = {
-        key,
-        promise: snapshot(week, period).finally(() => {
-          if (pending?.key === key) pending = undefined;
-        }),
-      };
-    }
-    return { quiz: await pending.promise } as const;
-  } catch (err) {
-    const error =
-      err instanceof Missing
-        ? "empty"
-        : err instanceof Error && err.name === "TimeoutError"
-          ? "slow"
-          : err instanceof Error && err.message === "quota"
-            ? "quota"
-            : "error";
-    console.warn("GenRank", error);
-    return { error } as const;
-  }
-}
+
+export const loadQuiz = createQuizLoader(
+  snapshot,
+  process.env.VERCEL ? undefined : path.join(process.cwd(), ".artifacts", "quiz-cache.json"),
+);

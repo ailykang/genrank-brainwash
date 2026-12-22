@@ -5,6 +5,7 @@ import {
   pack,
   priorWeek,
   score,
+  sunday,
   source,
   topics,
   weekName,
@@ -171,6 +172,7 @@ export function Report({
   shared?: boolean;
 }) {
   const { week, picks, questionCount } = receipt;
+  const archived = week < sunday();
   const { best, last, total, title, subtitle, level } = score(receipt);
   const [notice, setNotice] = useState("");
   const [fallback, setFallback] = useState("");
@@ -179,6 +181,10 @@ export function Report({
   useEffect(() => {
     window.scrollTo(0, 0);
     if (shared) return;
+    if (archived) {
+      setComparison(weekName(week) + " 저장본 기준 " + total + "% · 이번 주 기록에는 반영되지 않아요.");
+      return;
+    }
     try {
       const past = localStorage.getItem(historyKey(priorWeek(week)));
       localStorage.setItem(historyKey(week), String(total));
@@ -190,7 +196,7 @@ export function Report({
     } catch {
       setComparison("이 브라우저에서 기록을 저장할 수 없어요.");
     }
-  }, [shared, week, total]);
+  }, [shared, week, total, archived]);
 
   async function copy() {
     const url = location.origin + "/?r=" + pack(receipt);
@@ -311,8 +317,8 @@ export function Report({
                   </b>
                 </div>
                 {!isUnknown && <p className="itemGap trend">{p.previousRank ?
-                  "지난주 "+p.previousRank+"위 → 이번 주 "+p.rank+"위" :
-                  "이번 주 "+p.rank+"위 · 전주 비교 자료 없음"}</p>}
+                  (archived ? "전주 " : "지난주 ")+p.previousRank+"위 → "+(archived ? weekName(week) : "이번 주")+" "+p.rank+"위" :
+                  (archived ? weekName(week) : "이번 주")+" "+p.rank+"위 · 전주 비교 자료 없음"}</p>}
                 {gap && (
                   <p className={"itemGap" + (isUnknown ? " rareGap" : "")}>
                     {gap}
