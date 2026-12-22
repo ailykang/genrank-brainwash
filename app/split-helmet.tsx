@@ -39,29 +39,38 @@ export function SplitHelmet({
       notified.current = true;
       return;
     }
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) {
-      openNow();
-      return;
-    }
 
-    const THRESHOLD = 220;
+    // 브라우저 스크롤 복원으로 인한 마운트 직후 조기 닫힘 방지
+    if (window.scrollY > 0) {
+      window.scrollTo(0, 0);
+    }
+    const armedAt = performance.now() + 400;
+    const OPEN_DELTA = 80;
+    const VISUAL_RANGE = 160;
+    let baseScrollY = window.scrollY;
+
     const applyDelta = (delta: number) => {
-      if (notified.current) return;
+      if (notified.current || performance.now() < armedAt) return;
       virtualScroll.current = Math.max(
         0,
-        Math.min(THRESHOLD, virtualScroll.current + delta),
+        Math.min(VISUAL_RANGE, virtualScroll.current + delta),
       );
-      const p = virtualScroll.current / THRESHOLD;
-      setProgress(p);
-      if (p >= 0.48) openNow();
+      setProgress(virtualScroll.current / VISUAL_RANGE);
+      if (virtualScroll.current >= OPEN_DELTA) openNow();
     };
 
     const onWheel = (e: WheelEvent) => {
       if (notified.current) return;
+      if (performance.now() < armedAt) {
+        if (e.deltaY > 0) e.preventDefault();
+        return;
+      }
       if (e.deltaY > 0) {
         e.preventDefault();
         applyDelta(e.deltaY);
+      } else if (e.deltaY < 0 && virtualScroll.current > 0) {
+        virtualScroll.current = Math.max(0, virtualScroll.current + e.deltaY);
+        setProgress(virtualScroll.current / VISUAL_RANGE);
       }
     };
 
@@ -71,24 +80,32 @@ export function SplitHelmet({
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      if (notified.current || touchStartY.current === null) return;
+      if (
+        notified.current ||
+        touchStartY.current === null ||
+        performance.now() < armedAt
+      )
+        return;
       const y = e.touches[0]?.clientY ?? touchStartY.current;
       const dy = touchStartY.current - y;
       touchStartY.current = y;
       if (dy > 0) {
-        applyDelta(dy * 1.6);
+        applyDelta(dy * 1.15);
       }
     };
 
     const onScroll = () => {
       if (notified.current) return;
-      const p = Math.min(1, Math.max(0, window.scrollY / 140));
-      if (p > 0) {
-        setProgress((prev) => Math.max(prev, p));
-        if (p >= 0.45) {
-          window.scrollTo(0, 0);
-          openNow();
-        }
+      if (performance.now() < armedAt) {
+        baseScrollY = window.scrollY;
+        return;
+      }
+      const delta = window.scrollY - baseScrollY;
+      if (delta >= OPEN_DELTA) {
+        window.scrollTo(0, 0);
+        openNow();
+      } else if (delta > 0) {
+        setProgress((prev) => Math.max(prev, Math.min(0.49, delta / VISUAL_RANGE)));
       }
     };
 
