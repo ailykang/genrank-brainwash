@@ -249,20 +249,10 @@ h1 {
   will-change: transform;
 }
 .helmetPanel.left {
-  background-color: #0b0c10;
-  background-image: radial-gradient(
-    circle at 100% 48%,
-    rgba(210, 220, 236, 0.14) 0%,
-    rgba(11, 12, 16, 0) 64%
-  );
+  background-color: #0d0e12;
 }
 .helmetPanel.right {
-  background-color: #0b0c10;
-  background-image: radial-gradient(
-    circle at 0% 48%,
-    rgba(228, 184, 95, 0.14) 0%,
-    rgba(11, 12, 16, 0) 64%
-  );
+  background-color: #0d0e12;
 }
 .helmetCurtain.isOpen .helmetPanel.left {
   transform: translate3d(-100%, 0, 0);
@@ -270,21 +260,25 @@ h1 {
 .helmetCurtain.isOpen .helmetPanel.right {
   transform: translate3d(100%, 0, 0);
 }
-.helmetHalfSvg {
+.helmetHalfImg {
   position: absolute;
   top: 47%;
   transform: translateY(-50%);
-  width: min(46vw, 250px);
+  width: min(49vw, 310px);
   height: auto;
-  max-height: 76svh;
+  max-height: 78svh;
+  object-fit: contain;
   display: block;
   user-select: none;
+  pointer-events: none;
 }
-.helmetHalfSvg.left {
+.helmetHalfImg.left {
   right: 0;
+  object-position: right center;
 }
-.helmetHalfSvg.right {
+.helmetHalfImg.right {
   left: 0;
+  object-position: left center;
 }
 .helmetSeam {
   position: absolute;
@@ -355,13 +349,14 @@ h1 {
   }
 }
 
-/* 텔레메트리 다크 크롬 카드 */
+/* 텔레메트리 다크 크롬 콕핏 카드 */
 .ticket {
   position: relative;
-  background: linear-gradient(180deg, #161a24 0%, var(--surface) 100%);
-  border: 1px solid #2e3648;
-  border-radius: 14px;
-  padding: 28px 28px 22px;
+  background: linear-gradient(180deg, rgba(24, 29, 40, 0.92) 0%, rgba(15, 18, 26, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 28px 26px 22px;
   overflow: hidden;
 }
 .ticket::before {
@@ -370,12 +365,12 @@ h1 {
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 2px;
   background: linear-gradient(90deg, var(--chrome) 0%, var(--chrome) 50%, var(--gold) 50%, var(--gold) 100%);
 }
 
 .quizHead {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 750;
   color: var(--chrome);
 }
@@ -383,32 +378,33 @@ h1 {
   width: 8px;
   height: 8px;
   background: var(--gold);
-  border-radius: 1px;
+  border-radius: 2px;
 }
 .quizHead > span {
-  font: 700 15px var(--mono);
-  letter-spacing: 0.03em;
+  font: 700 14.5px var(--mono);
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 .quizHead strong {
   color: var(--gold);
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .progress {
   display: flex;
-  gap: 5px;
-  margin-top: 14px;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 2px 0;
 }
 .progress i {
   flex: 1;
-  height: 4px;
-  border-radius: 2px;
-  background: #232938;
-  transition: background-color 0.25s ease;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background-color 0.28s ease;
 }
 .progress .on {
-  background: linear-gradient(90deg, var(--chrome), var(--gold));
+  background: linear-gradient(90deg, #dde4f0, var(--gold));
 }
 
 .quizBody {
@@ -433,56 +429,72 @@ h2 {
   color: var(--ink);
 }
 .quiz h2 {
-  margin: 28px 0 22px;
+  margin: 26px 0 20px;
   outline: none;
 }
 
 .options {
   display: grid;
-  gap: 10px;
+  gap: 11px;
 }
 .option {
   width: 100%;
-  min-height: 62px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   text-align: left;
   gap: 14px;
-  border: 1px solid #2e3647;
-  border-radius: 9px;
-  padding: 12px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px 16px;
   font-weight: 700;
   font-size: 16.5px;
   line-height: 1.35;
-  background: var(--surface-2);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--ink);
   transition:
-    transform 0.16s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.16s ease,
-    background-color 0.16s ease;
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 .option b {
   flex: none;
   font: 700 13px var(--mono);
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
-  border: 1px solid #3c465c;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--chrome);
-  background: #10131b;
+  background: rgba(11, 12, 16, 0.72);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 .option svg {
   flex: none;
   margin-left: auto;
   color: var(--muted);
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+.option.customToggle {
+  min-height: 56px;
+  border-style: dashed;
+  border-color: rgba(228, 184, 95, 0.34);
+  background: rgba(228, 184, 95, 0.04);
+  font-size: 15px;
+  color: var(--chrome);
+}
+.option.customToggle b {
+  border-color: rgba(228, 184, 95, 0.45);
+  color: var(--gold);
 }
 @media (hover: hover) {
   .option:hover {
-    border-color: var(--gold);
-    background: #1f2533;
-    transform: translateY(-1px);
+    border-color: rgba(228, 184, 95, 0.78);
+    background: rgba(228, 184, 95, 0.09);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    transform: translateY(-1px) scale(1.008);
   }
   .option:hover b {
     border-color: var(--gold);
@@ -491,6 +503,7 @@ h2 {
   }
   .option:hover svg {
     color: var(--gold);
+    transform: translateX(2px);
   }
   .action:not(.primary):hover {
     border-color: var(--gold);
@@ -501,8 +514,63 @@ h2 {
   }
 }
 .option:active {
-  transform: scale(0.99);
+  transform: scale(0.985);
   border-color: var(--gold);
+  background: rgba(228, 184, 95, 0.14);
+}
+
+.customForm {
+  border: 1px solid rgba(228, 184, 95, 0.48);
+  border-radius: 12px;
+  background: rgba(228, 184, 95, 0.05);
+  padding: 13px 14px;
+  display: grid;
+  gap: 10px;
+}
+.customLabel {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--chrome);
+  font-weight: 600;
+}
+.customRow {
+  display: flex;
+  gap: 8px;
+}
+.customInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #0b0c10;
+  color: var(--ink);
+  font-size: 15px;
+}
+.customInput:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+.customSubmit {
+  flex: none;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #dde4f0 0%, var(--gold) 100%);
+  color: #0b0c10;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.customSubmit:disabled {
+  opacity: 0.45;
+  color: #0b0c10;
+}
+.customError {
+  font-size: 12.5px;
+  color: #f4a49e;
+  font-weight: 600;
 }
 
 .tear {
@@ -757,7 +825,12 @@ footer nav {
   color: var(--chrome);
   white-space: nowrap;
 }
-.itemRank.hit {
+.item.unknownItem {
+  border-color: rgba(228, 184, 95, 0.42);
+  background: rgba(228, 184, 95, 0.06);
+}
+.itemRank.hit,
+.itemRank.rare {
   color: var(--gold);
 }
 .itemGap {
@@ -765,6 +838,10 @@ footer nav {
   font: 500 12px var(--mono);
   color: var(--muted);
   line-height: 1.45;
+}
+.itemGap.rareGap {
+  color: var(--gold);
+  font-weight: 700;
 }
 
 .credit {

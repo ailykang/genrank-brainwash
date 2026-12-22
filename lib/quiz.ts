@@ -18,6 +18,7 @@ export type Choice = {
   mentions?: number;
   topName?: string;
   topMentions?: number;
+  unknown?: boolean;
 };
 
 export type Quiz = {
@@ -115,8 +116,10 @@ export function score({ models, picks }: Receipt) {
   const matches = models
     .map((name, i) => ({ name, value: avg(picks.map((p) => p.affinity[i])) }))
     .sort((a, b) => b.value - a.value);
+  const rankScore = (rank: number) =>
+    rank >= 1 ? Math.max(0, 110 - 10 * rank) : 0;
   const total = avg(
-    picks.map((p) => 0.35 * (110 - 10 * p.rank) + 0.65 * avg(p.affinity)),
+    picks.map((p) => 0.35 * rankScore(p.rank) + 0.65 * avg(p.affinity)),
   );
   const best = matches[0],
     last = matches[matches.length - 1];
@@ -145,7 +148,9 @@ export function pack(r: Receipt) {
     (p) =>
       typeof p.mentions === "number" ||
       typeof p.topMentions === "number" ||
-      typeof p.topName === "string",
+      typeof p.topName === "string" ||
+      p.unknown === true ||
+      p.rank === 0,
   );
   const data = hasStats
     ? [
@@ -208,15 +213,20 @@ export function unpack(input: string): Receipt | null {
       if (!Array.isArray(entry)) throw Error();
       const [name, slug, rank, affinity, mentions, topName, topMentions] =
         entry;
+      const isUnknownV2 = v === 2 && rank === 0 && slug === "";
+      const validSlug =
+        isUnknownV2 ||
+        (validText(slug) &&
+          slug !== "." &&
+          slug !== ".." &&
+          !/[\\/?#]/.test(slug));
+      const validRank =
+        Number.isInteger(rank) &&
+        (isUnknownV2 || (rank >= 1 && rank <= (v === 2 ? 1000 : 10)));
       if (
         !validText(name) ||
-        !validText(slug) ||
-        slug === "." ||
-        slug === ".." ||
-        /[\\/?#]/.test(slug) ||
-        !Number.isInteger(rank) ||
-        rank < 1 ||
-        rank > 10 ||
+        !validSlug ||
+        !validRank ||
         !Array.isArray(affinity) ||
         affinity.length !== 6 ||
         !affinity.every((n) => Number.isInteger(n) && n >= 0 && n <= 100)
@@ -229,7 +239,18 @@ export function unpack(input: string): Receipt | null {
           !validCount(topMentions)
         )
           throw Error();
-        return { name, slug, rank, affinity, mentions, topName, topMentions };
+        return isUnknownV2
+          ? {
+              name,
+              slug: "",
+              rank: 0,
+              affinity,
+              mentions,
+              topName,
+              topMentions,
+              unknown: true,
+            }
+          : { name, slug, rank, affinity, mentions, topName, topMentions };
       }
       return { name, slug, rank, affinity };
     });

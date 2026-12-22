@@ -166,6 +166,33 @@ test("잘린 링크, 잘못된 경로, 범위를 벗어난 점수 거부", () =>
   assert.equal(unpack(pack(s)), null);
 });
 
+test("직접 입력 브랜드(DB 미등재 0건 및 하위 순위) 점수 산출과 공유 링크 복원", () => {
+  const r = perfect();
+  r.picks[0] = {
+    name: "우리동네전설맛집",
+    slug: "",
+    rank: 0,
+    affinity: [0, 0, 0, 0, 0, 0],
+    mentions: 0,
+    topName: "맘스터치",
+    topMentions: 39,
+    unknown: true,
+  };
+  r.picks[1] = {
+    name: "서브웨이",
+    slug: "subway",
+    rank: 14,
+    affinity: [20, 15, 25, 10, 20, 18],
+    mentions: 9,
+    topName: "레고",
+    topMentions: 38,
+  };
+  const res = score(r);
+  assert.ok(res.total >= 0 && res.total < 100);
+  const restored = unpack(pack(r));
+  assert.deepEqual(restored, r);
+});
+
 test("16,384개 모든 선택 조합에서 점수와 티어가 안정적으로 산출됨", () => {
   const { matrices, questions } = fixture();
   const data = prepare(matrices, questions);

@@ -78,10 +78,24 @@ export async function draw(receipt: Receipt): Promise<Blob> {
 
   receipt.picks.forEach((p, i) => {
     const y = 362 + i * 44;
+    const isUnknown = p.unknown || p.rank === 0;
     text(topics[i][1], 48, y, 13, 600, silver, "left", 80);
     text(p.name, 134, y, 15, 700, chrome, "left", 286);
-    text(p.rank + "위", 492, y, 15, 800, p.rank === 1 ? gold : chrome, "right");
-    if (typeof p.mentions === "number" && typeof p.topMentions === "number") {
+    text(
+      isUnknown ? "0건" : p.rank + "위",
+      492,
+      y,
+      15,
+      800,
+      p.rank === 1 || isUnknown ? gold : chrome,
+      "right",
+    );
+    if (isUnknown) {
+      text("AI 6곳이 아예 모르는 1% 취향!", 134, y + 17, 11, 700, gold, "left", 358);
+    } else if (
+      typeof p.mentions === "number" &&
+      typeof p.topMentions === "number"
+    ) {
       const gap =
         p.rank === 1
           ? "AI 1위 적중 · " + p.mentions + "건 언급"

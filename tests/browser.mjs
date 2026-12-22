@@ -84,8 +84,24 @@ try {
     assert.ok(ok, "가로 넘침 발생");
   }
 
-  // 1. 풀스크린(100svh) 스플릿 헬멧 닫힘 상태 390x844 확인 및 뷰포트 캡처
+  // 1. 풀스크린(100svh) 3D 스플릿 헬멧 닫힘 상태 390x844 확인 및 뷰포트 캡처
   await page.locator(".helmetCurtain").waitFor({ timeout: 15000 });
+  const helmetLoaded = await page.evaluate(async () => {
+    const imgs = Array.from(document.querySelectorAll(".helmetHalfImg"));
+    if (imgs.length !== 2) return false;
+    await Promise.all(
+      imgs.map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise((res) => {
+              img.addEventListener("load", res, { once: true });
+              img.addEventListener("error", res, { once: true });
+            }),
+      ),
+    );
+    return imgs.every((img) => img.naturalWidth === 512 && img.naturalHeight === 1024);
+  });
+  assert.ok(helmetLoaded, "3D 헬멧 좌/우 PNG 로드 실패");
   const curtainBox = await page.locator(".helmetCurtain").boundingBox();
   assert.ok(
     curtainBox && curtainBox.width >= 389 && curtainBox.height >= 840,
@@ -115,8 +131,9 @@ try {
   console.log("주차 배지:", week);
 
   for (let i = 0; i < 7; i++) {
-    const answers = page.locator(".option");
+    const answers = page.locator(".option:not(.customToggle)");
     assert.equal(await answers.count(), 4);
+    assert.equal(await page.locator(".customToggle").count(), 1);
     assert.equal(
       await page.locator(".progress").getAttribute("aria-valuenow"),
       String(i + 1),
@@ -224,6 +241,30 @@ try {
 
   await page.goto(url + "/?r=broken");
   await page.getByText("영수증 링크가 잘렸거나", { exact: false }).waitFor();
+
+  // 직접 입력(0건 미등재 브랜드) 실제 API 조회 및 "AI 6곳이 아예 모르는 1% 취향!" 검증
+  await page.goto(url + "/quiz/services-restaurant-brands");
+  await page.locator(".customToggle").click();
+  await page.locator(".customInput").fill("우주최강미등재맛집999");
+  await page.locator(".customSubmit").click();
+  await page
+    .locator(".progress")
+    .filter({ has: page.locator("i.on") })
+    .waitFor();
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".progress")?.getAttribute("aria-valuenow") === "2",
+    { timeout: 15000 },
+  );
+  for (let i = 1; i < 7; i++) {
+    await page.locator(".option:not(.customToggle)").first().click();
+  }
+  await page
+    .locator(".rareGap")
+    .filter({ hasText: "AI 6곳이 아예 모르는 1% 취향!" })
+    .waitFor({ timeout: 10000 });
+  await fits();
+  console.log("직접 입력 0건 케이스 통과: AI 6곳이 아예 모르는 1% 취향!");
 
   // 데스크톱 1440x960 확인 (헬멧 열림 후 두 단 구성 캡처)
   await page.setViewportSize({ width: 1440, height: 960 });
