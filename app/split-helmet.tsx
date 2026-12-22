@@ -32,6 +32,9 @@ export function SplitHelmet({
   const [progress, setProgress] = useState(skip ? 1 : 0);
   const [fading, setFading] = useState(false);
   const [done, setDone] = useState(skip);
+  // 서버 HTML에는 숨김 속성·흐림을 넣지 않고, 마운트 후 열리기 전에만 적용한다.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const notified = useRef(skip);
   const virtualScroll = useRef(0);
   const touchStartY = useRef<number | null>(null);
@@ -215,7 +218,7 @@ export function SplitHelmet({
     : {
         opacity: Number(Math.max(0, 1 - ratio * 1.8).toFixed(3)),
       };
-  const pageStyle = opened
+  const pageStyle = opened || !mounted
     ? undefined
     : {
         transform: `scale(${(0.96 + 0.04 * ratio).toFixed(3)})`,
@@ -227,7 +230,7 @@ export function SplitHelmet({
       <div
         className={"pageReveal" + (opened ? " isOpen" : "")}
         style={pageStyle}
-        aria-hidden={!opened ? true : undefined}
+        inert={mounted && !opened ? true : undefined}
       >
         {children}
       </div>

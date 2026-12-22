@@ -67,6 +67,7 @@ const snapshot = unstable_cache(
     }
     const w=matrices[0]?.window.to_week;
     if(!w) throw new Missing();
+    if (w !== week) throw new Missing();
     const editions:(Edition|null)[]=[];
     for(const [key] of topics){
       try{ editions.push(await ranks(key,w)); }
@@ -76,7 +77,6 @@ const snapshot = unstable_cache(
         if(e instanceof Error && (e.message==="quota" || e.name==="TimeoutError")) break;
       }
     }
-    if (w !== week) throw new Missing();
     return prepare(matrices, results, editions);
   },
   ["quiz-v4"],

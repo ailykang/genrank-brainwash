@@ -1,7 +1,7 @@
-import { score, topics, weekName, type Receipt } from "@/lib/quiz";
+import { score, topics, trendLine, weekName, type Receipt } from "@/lib/quiz";
 
 export async function draw(receipt: Receipt): Promise<Blob> {
-  const { total, title, subtitle, best, last } = score(receipt);
+  const { total, title, subtitle } = score(receipt);
   await document.fonts.ready;
 
   const canvas = document.createElement("canvas");
@@ -66,14 +66,13 @@ export async function draw(receipt: Receipt): Promise<Blob> {
   text("GENRANK · " + weekName(receipt.week), 492, 66, 13, 700, gold, "right");
   rule(84);
 
-  text("AI 동조율", 270, 118, 15, 700, silver);
+  text("AI 판독 지수", 270, 118, 15, 700, silver);
   text(total + "%", 270, 200, 84, 900, gold);
   text(title, 270, 240, 24, 900, chrome);
   text(subtitle, 270, 267, 13, 500, silver, "center", 440);
 
   rule(286);
-  text("가장 비슷한 AI  " + best.name + " " + best.value + "%", 156, 313, 14, 700, chrome, "center", 210);
-  text("가장 다른 AI  " + last.name + " " + last.value + "%", 384, 313, 14, 700, silver, "center", 210);
+  text(trendLine(receipt.picks), 270, 313, 14, 700, chrome, "center", 440);
   rule(330);
 
   receipt.picks.forEach((p, i) => {

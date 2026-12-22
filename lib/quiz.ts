@@ -135,6 +135,20 @@ export function score({ models, picks }: Receipt) {
   };
 }
 
+// 내 선택의 전주 대비 순위 변화를 한 줄로 요약한다.
+export function trendLine(picks: Choice[], prior = "지난주") {
+  let up = 0, down = 0, same = 0, none = 0;
+  for (const p of picks) {
+    if (p.unknown || !p.rank || !p.previousRank) none++;
+    else if (p.previousRank > p.rank) up++;
+    else if (p.previousRank < p.rank) down++;
+    else same++;
+  }
+  return "내 선택 " + picks.length + "개 중 " + prior + "보다 오른 항목 " + up +
+    "개 · 내린 항목 " + down + "개" + (same ? " · 그대로 " + same + "개" : "") +
+    (none ? " (비교 자료 없음 " + none + "개)" : "");
+}
+
 const validText = (x: unknown): x is string =>
   typeof x === "string" &&
   x.length > 0 &&

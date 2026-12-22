@@ -259,7 +259,7 @@ try {
   console.log("공유 복원 및 기록 분리 통과", share.length);
 
   await page.goto(url + "/?r=broken");
-  await page.getByText("영수증 링크가 잘렸거나", { exact: false }).waitFor();
+  await page.getByText("결과 링크가 잘렸거나", { exact: false }).waitFor();
 
   // 데스크톱 1440x960 확인 (헬멧 열림 후 두 단 구성 캡처)
   await page.setViewportSize({ width: 1440, height: 960 });

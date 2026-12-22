@@ -8,6 +8,7 @@ import {
   sunday,
   source,
   topics,
+  trendLine,
   weekName,
   type Choice,
   type Quiz,
@@ -173,7 +174,7 @@ export function Report({
 }) {
   const { week, picks, questionCount } = receipt;
   const archived = week < sunday();
-  const { best, last, total, title, subtitle, level } = score(receipt);
+  const { total, title, subtitle, level } = score(receipt);
   const [notice, setNotice] = useState("");
   const [fallback, setFallback] = useState("");
   const [comparison, setComparison] = useState("");
@@ -250,7 +251,7 @@ export function Report({
         </nav>
 
         <div className="verdict">
-          <h2>AI 동조율</h2>
+          <h2>AI 판독 지수</h2>
           <strong>
             {total}
             <small>%</small>
@@ -258,23 +259,8 @@ export function Report({
           <h3>{title}</h3>
           <p className="tierSub">{subtitle}</p>
           <p className="bestLine">
-            가장 통하는 AI는 <b>{best.name}</b> ({best.value}% 일치)
+            {trendLine(picks, archived ? "전주" : "지난주")}
           </p>
-        </div>
-
-        <div className="matches">
-          <div>
-            가장 비슷한 AI
-            <b>
-              {best.name} <span>{best.value}%</span>
-            </b>
-          </div>
-          <div>
-            가장 다른 AI
-            <b>
-              {last.name} <span>{last.value}%</span>
-            </b>
-          </div>
         </div>
 
         <div className="items">
@@ -363,7 +349,7 @@ export function Report({
         </button>
 
         <details className="formula">
-          <summary>동조율과 언급 건수는 어떻게 계산하나요?</summary>
+          <summary>AI 판독 지수와 언급 건수는 어떻게 계산하나요?</summary>
           <p>
             분야별 상위 10개 중 선택한 항목의 순위 점수 35%와 6개 AI 평균 일치도
             65%를 합쳐 7개 분야 평균을 냅니다. 순위 점수는 1위 100점에서 한

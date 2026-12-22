@@ -244,7 +244,9 @@ export function Dust() {
         .helmetDust + .pageReveal { position: relative; z-index: 1; background: transparent; }
         .helmetDust + .pageReveal main { background: transparent; }
         .helmetDust + .pageReveal .ticket.quiz {
-          background: linear-gradient(180deg, rgb(24 29 40 / 32%), rgb(15 18 26 / 40%));
+          background: linear-gradient(180deg, rgb(24 29 40 / 78%), rgb(15 18 26 / 84%));
+          -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
         }
         .helmetDust canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .64; }
         .helmetMark {

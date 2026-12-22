@@ -17,7 +17,7 @@ export async function Start({
     return receipt ? (
       <Report receipt={receipt} shared />
     ) : (
-      <Notice text="영수증 링크가 잘렸거나 올바르지 않아요." />
+      <Notice text="결과 링크가 잘렸거나 올바르지 않아요." />
     );
   }
   const data = await loadQuiz();

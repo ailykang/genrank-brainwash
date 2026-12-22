@@ -84,7 +84,7 @@ export function createQuizLoader(
       console.warn("GenRank", error, quiz?.week ?? "저장본 없음");
       if (!quiz) return { error };
       // 실패한 응답은 정상 실측본을 덮어쓰지 않으며 새로고침마다 재시도하지 않는다.
-      memo = { key, until: clock() + (error === "quota" ? 15 : 1) * 60000, quiz };
+      memo = { key, until: clock() + (error === "quota" || error === "empty" ? 15 : 1) * 60000, quiz };
       return { quiz };
     }
   }
