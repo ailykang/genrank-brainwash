@@ -62,8 +62,8 @@ export async function draw(receipt: Receipt): Promise<Blob> {
     c!.setLineDash([]);
   }
 
-  text("AI 세뇌 테스트", 48, 66, 20, 900, chrome, "left");
-  text("HUMAN VS AI · " + weekName(receipt.week), 492, 66, 13, 700, gold, "right");
+  text("AI 취향 판독기", 48, 66, 20, 900, chrome, "left");
+  text("GENRANK · " + weekName(receipt.week), 492, 66, 13, 700, gold, "right");
   rule(84);
 
   text("AI 동조율", 270, 118, 15, 700, silver);

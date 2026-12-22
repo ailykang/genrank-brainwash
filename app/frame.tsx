@@ -16,7 +16,7 @@ export function Frame({
     <main>
       <header>
         <a href="/" className="brand">
-          <img src="/icon.svg" width="28" height="28" alt="" /> AI 세뇌 테스트
+          <img src="/icon.svg" width="28" height="28" alt="" /> AI 취향 판독기
         </a>
         <div className="headerRight">
           <span className="edition">
@@ -41,12 +41,12 @@ export function Frame({
         <section className="intro">
           <div>
             <div className="eyebrow">
-              HUMAN VS AI <i /> {wk}
+              AI 취향 판독기 <i /> {wk}
             </div>
             <h1>
-              나는 완벽한 AI일까,
+              AI가 당신을 베꼈을까,
               <br />
-              AI도 못 읽는 최강자일까?
+              아직 못 따라왔을까?
             </h1>
             <p className="lead">
               이번 주 6개 AI(ChatGPT·Claude·Gemini·네이버 AI 등)의 실제 1위와

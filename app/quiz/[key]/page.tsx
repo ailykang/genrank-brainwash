@@ -12,7 +12,7 @@ function lookup(key: string) {
 export async function generateMetadata({ params }: Props) {
   const { key } = await params;
   const [, topic, prompt] = topics[lookup(key)];
-  const title = topic + " 취향 편 | AI 세뇌 테스트";
+  const title = topic + " 취향 편 | AI 취향 판독기";
   const description =
     prompt +
     " " +

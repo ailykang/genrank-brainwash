@@ -51,14 +51,11 @@ export function Test({ quiz, first }: { quiz: Quiz; first: number }) {
   }
 
   const metaLine = `${weekName(quiz.week)} · 질문 ${quiz.questionCount}개 · 분야 7개 · AI 6곳`;
+  void metaLine;
 
   return (
-    <Frame week={quiz.week} questionCount={quiz.questionCount}>
-      <SplitHelmet
-        skip={first > 0 || n > 0}
-        meta={metaLine}
-        onOpen={focusFirstQuestion}
-      >
+    <SplitHelmet skip={first > 0 || n > 0} onOpen={focusFirstQuestion}>
+      <Frame week={quiz.week} questionCount={quiz.questionCount}>
         <div className="ticket quiz">
           <div className="quizHead">
             <b>
@@ -123,8 +120,8 @@ export function Test({ quiz, first }: { quiz: Quiz; first: number }) {
             <Barcode />
           </div>
         </div>
-      </SplitHelmet>
-    </Frame>
+      </Frame>
+    </SplitHelmet>
   );
 }
 
@@ -193,8 +190,8 @@ export function Report({
   async function save() {
     try {
       const { draw } = await import("./draw");
-      download(await draw(receipt), "AI판독카드-" + week + ".png");
-      setNotice("텔레메트리 카드 PNG를 저장했어요.");
+      download(await draw(receipt), "AI취향판독카드-" + week + ".png");
+      setNotice("판독 카드 PNG를 저장했어요.");
     } catch {
       setNotice("이미지를 만들 수 없어요. 링크로 공유해 주세요.");
     }
@@ -205,7 +202,7 @@ export function Report({
       new Blob([calendar(new Date(), location.origin)], {
         type: "text/calendar;charset=utf-8",
       }),
-      "다음주-취향테스트.ics",
+      "다음주-AI취향판독기.ics",
     );
     setNotice("받은 파일을 열어 월요일 오전 9시 일정을 추가하세요.");
   }

@@ -70,10 +70,12 @@ try {
   );
   assert.ok(html.includes("오늘 점심") && !/noindex|grk_/i.test(html));
   assert.ok(!html.includes("이번 주 취향 테스트 준비 중"));
+  assert.ok(html.includes("AI 취향 판독기"), "새 서비스명 누락");
+  assert.ok(!html.includes("세뇌"), "옛 명칭(세뇌) 잔존");
 
-  async function capture(name) {
+  async function capture(name, fullPage = true) {
     await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: out + "/" + name + ".png", fullPage: true });
+    await page.screenshot({ path: out + "/" + name + ".png", fullPage });
   }
   async function fits() {
     const ok = await page.evaluate(
@@ -82,19 +84,21 @@ try {
     assert.ok(ok, "가로 넘침 발생");
   }
 
-  // 1. 스플릿 헬멧 인트로 닫힘 상태 390x844 확인 (스크롤 없이 버튼·힌트 노출) 및 캡처
-  await page.locator(".helmetButton").waitFor({ timeout: 15000 });
-  await page.locator(".helmetHint").waitFor({ timeout: 5000 });
+  // 1. 풀스크린(100svh) 스플릿 헬멧 닫힘 상태 390x844 확인 및 뷰포트 캡처
+  await page.locator(".helmetCurtain").waitFor({ timeout: 15000 });
+  const curtainBox = await page.locator(".helmetCurtain").boundingBox();
+  assert.ok(
+    curtainBox && curtainBox.width >= 389 && curtainBox.height >= 840,
+    "풀스크린 헬멧이 100svh 전체를 채우지 않음",
+  );
   const btnBox = await page.locator(".helmetButton").boundingBox();
-  const hintBox = await page.locator(".helmetHint").boundingBox();
-  assert.ok(btnBox && btnBox.y + btnBox.height <= 844, "시작 버튼이 첫 화면 아래로 벗어남");
-  assert.ok(hintBox && hintBox.y + hintBox.height <= 844, "스크롤 힌트가 첫 화면 아래로 벗어남");
+  assert.ok(btnBox && btnBox.y + btnBox.height <= 844, "열기 힌트 버튼이 첫 화면 아래로 벗어남");
   await fits();
-  await capture("mobile-intro");
+  await capture("mobile-intro", false);
 
-  // 2. 헬멧 열기 클릭 → 좌/우 갈라짐 + 1번 문항 포커스 + 가로 넘침 0 확인
+  // 2. 헬멧 터치 → 좌(-100%)/우(+100%) 갈라짐 + 본문/1번 문항 포커스 + 가로 넘침 0 확인
   await page.locator(".helmetButton").click();
-  await delay(500);
+  await delay(850);
   await fits();
   await page.locator(".option").first().waitFor({ timeout: 10000 });
   const focusedQ1 = await page.evaluate(() =>
@@ -105,7 +109,7 @@ try {
     await page.locator(".progress").getAttribute("aria-valuenow"),
     "1",
   );
-  await capture("mobile");
+  await capture("mobile", true);
 
   const week = await page.locator(".edition").innerText();
   console.log("주차 배지:", week);
@@ -221,12 +225,15 @@ try {
   await page.goto(url + "/?r=broken");
   await page.getByText("영수증 링크가 잘렸거나", { exact: false }).waitFor();
 
-  // 데스크톱 1440x960 확인
+  // 데스크톱 1440x960 확인 (헬멧 열림 후 두 단 구성 캡처)
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto(url);
   await page.locator(".helmetButton").waitFor();
   await fits();
-  await capture("desktop");
+  await page.locator(".helmetButton").click();
+  await delay(850);
+  await fits();
+  await capture("desktop", true);
 
   const links = await page
     .locator("footer nav a")
@@ -246,21 +253,21 @@ try {
     await page.setViewportSize({ width: 1200, height: 630 });
     await page.addStyleTag({
       content: `
-        main{width:1200px;padding:42px 68px;min-height:630px}
-        footer,.headerRight{display:none}
-        header{padding:0 0 20px}
+        main{width:1200px;padding:38px 64px;min-height:630px}
+        footer,.headerRight,.helmetCurtain{display:none!important}
+        header{padding:0 0 18px}
         .brand{font-size:24px}
-        .layout{grid-template-columns:1.25fr 0.75fr;padding:28px 0 0;gap:36px}
-        .helmetCta{display:none}
-        .helmetStage{height:380px}
-        .helmetGate{padding:10px}
-        .helmetSplit{width:300px}
-        h1{font-size:52px;margin:14px 0}
-        .lead{font-size:19px}
+        .layout{grid-template-columns:1.15fr 0.85fr;padding:22px 0 0;gap:36px}
+        h1{font-size:48px;margin:12px 0}
+        .lead{font-size:18px}
+        .ticket{padding:22px 22px 16px}
+        .quiz h2{margin:16px 0 14px;font-size:23px}
+        .option{min-height:50px;padding:8px 12px;font-size:15px}
+        .tear{display:none}
       `,
     });
     for (const [key, name] of [
-      ["main", "HUMAN VS AI · 이번 주 실측"],
+      ["main", "AI 취향 판독기 · 이번 주 실측"],
       ...items,
     ]) {
       await page

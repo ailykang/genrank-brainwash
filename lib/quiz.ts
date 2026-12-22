@@ -71,7 +71,7 @@ export function calendar(now: Date, origin: string) {
     "DTSTAMP:" + stamp(now),
     "DTSTART:" + stamp(monday),
     "DTEND:" + stamp(new Date(+monday + 600000)),
-    "SUMMARY:AI 세뇌 테스트 다시 하기",
+    "SUMMARY:AI 취향 판독기 다시 하기",
     "URL:" + origin + "/",
     "END:VEVENT",
     "END:VCALENDAR",
