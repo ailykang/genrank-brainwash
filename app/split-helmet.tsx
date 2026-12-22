@@ -167,6 +167,13 @@ export function SplitHelmet({
   // 헬멧 크기: 모바일은 기존과 같고, 1440px 이상 PC에서는 커진다
   const helmetImgStyle = { width: "min(49vw, clamp(310px, 30vw, 520px))" };
 
+  // 건너뛰기: 열기와 동시에 오버레이를 끄고 메인 설문지를 보인다
+  const skipIntro = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    openNow();
+    setDone(true);
+  };
+
   // 오버레이: 재생 중에는 검은 배경을 유지, 페이드 후 숨김, 재생 중 탭은 즉시 스킵
   const curtainStyle: React.CSSProperties = done
     ? { visibility: "hidden", pointerEvents: "none", transition: "none" }
@@ -187,7 +194,7 @@ export function SplitHelmet({
     zIndex: 3,
     whiteSpace: "nowrap",
     pointerEvents: "none",
-    fontSize: "clamp(22px, 3.2vw, 44px)",
+    fontSize: "clamp(30px, 5.2vw, 72px)",
     fontWeight: 700,
     letterSpacing: "0.08em",
     background: "linear-gradient(180deg, #f7f3ea 0%, #e6c98a 50%, #b8925a 100%)",
@@ -281,7 +288,11 @@ export function SplitHelmet({
           <span className="helmetSeam" style={fadeStyle} aria-hidden="true" />
 
           {/* 하단 단일 투명 힌트/터치 트리거 (위·아래 잡텍스트 없음) */}
-          <div className="helmetDock" style={fadeStyle}>
+          {/* 힌트는 건너뛰기 버튼 위로 한 칸 올린다 */}
+          <div
+            className="helmetDock"
+            style={{ ...fadeStyle, bottom: 84 }}
+          >
             <button
               type="button"
               className="helmetButton"
@@ -294,6 +305,32 @@ export function SplitHelmet({
               스크롤 · 터치해서 열기
             </button>
           </div>
+
+          {/* 건너뛰기: 초기 화면과 재생 중 모두 하단 중앙에 보인다 */}
+          <button
+            type="button"
+            onClick={skipIntro}
+            style={{
+              position: "absolute",
+              left: "50%",
+              bottom: 30,
+              transform: "translateX(-50%)",
+              zIndex: 4,
+              minHeight: 40,
+              padding: "7px 20px",
+              borderRadius: 999,
+              border: "1px solid rgba(205, 214, 228, 0.42)",
+              background: "rgba(11, 12, 16, 0.55)",
+              color: "#dfe6f1",
+              fontSize: 13,
+              fontWeight: 650,
+              letterSpacing: "0.04em",
+              cursor: "pointer",
+              backdropFilter: "blur(8px)",
+            }}
+          >
+            건너뛰기
+          </button>
         </div>
       )}
     </>
