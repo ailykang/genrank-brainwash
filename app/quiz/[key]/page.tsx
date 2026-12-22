@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props) {
     prompt +
     " " +
     topic +
-    "부터 일곱 가지를 골라 나와 가장 비슷한 AI를 확인하세요.";
+    "부터 일곱 가지를 골라 내 선택과 이번 주 1위의 거리를 확인하세요.";
   return {
     title,
     description,
