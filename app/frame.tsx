@@ -57,6 +57,10 @@ export function Frame({
                 (GenRank.com {wk} 실데이터 기반)
               </span>
             </p>
+            <p className="lead">
+              다음 주 순위가 바뀌면 내 판독 지수도 바뀌어요. 결과 링크를 저장해
+              다음 주와 비교해 보세요.
+            </p>
             <div className="metaRow" aria-label="데이터 집계 기준">
               {typeof questionCount === "number" && questionCount > 0 && (
                 <span>질문 {questionCount}개</span>

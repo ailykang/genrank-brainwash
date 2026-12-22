@@ -134,10 +134,25 @@ export function Test({
         </div>
         <details className="leaders" style={{marginTop:16}}>
           <summary>{weekName(quiz.week)} · 일곱 분야의 1위 보기</summary>
-          {quiz.choices.map((list,i)=><p key={i} style={{marginBlock:10}}>
-            <a href={source+"/c/"+topics[i][0]} target="_blank" rel="noopener noreferrer">
-              {topics[i][1]} 1위 · {list[0].topName} ↗
-            </a></p>)}
+          {quiz.choices.map((list,i)=>{
+            const top = list.find((c) => c.rank === 1);
+            const topLabel = top?.name || list[0].topName;
+            return (
+              <p key={i} style={{marginBlock:10}}>
+                <a href={source+"/c/"+topics[i][0]} target="_blank" rel="noopener noreferrer">
+                  {topics[i][1]} 1위 ↗
+                </a>
+                {" · "}
+                {top?.slug ? (
+                  <a href={source+"/e/"+encodeURIComponent(top.slug)} target="_blank" rel="noopener noreferrer">
+                    {topLabel} ↗
+                  </a>
+                ) : (
+                  topLabel
+                )}
+              </p>
+            );
+          })}
         </details>
       </Frame>
     </SplitHelmet></>
