@@ -5,9 +5,9 @@ import "./style.css";
 const host = "https://genrank-brainwash.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(host),
-  title: "AI 세뇌 테스트 | 당신의 취향, AI와 얼마나 닮았나요?",
+  title: "AI 세뇌 테스트 | 나는 완벽한 AI일까, AI도 못 읽는 최강자일까?",
   description:
-    "일곱 가지 선택으로 알아보는 나의 AI 동조율. 가장 비슷한 AI를 찾고 이번 주의 취향 영수증을 받아 보세요.",
+    "이번 주 6개 AI의 실제 1위와 내 선택 7개를 맞붙여 보는 인간 판독 테스트. GenRank.com 실데이터 기반으로 나의 AI 동조율 카드를 받아 보세요.",
   alternates: { canonical: "/" },
   openGraph: {
     locale: "ko_KR",

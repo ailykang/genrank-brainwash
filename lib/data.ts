@@ -59,7 +59,7 @@ const snapshot = unstable_cache(
     }
     return prepare(matrices, results);
   },
-  ["quiz-v1"],
+  ["quiz-v2"],
   { revalidate: 21600 },
 );
 let pending: { key: string; promise: Promise<Quiz> } | undefined;

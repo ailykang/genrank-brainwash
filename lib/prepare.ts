@@ -1,4 +1,5 @@
 import { topics, type Quiz } from "./quiz";
+
 type Model = { model_id: string; name: string };
 export type Matrix = {
   category: { key: string };
@@ -12,6 +13,7 @@ export type Matrix = {
     cells: { model_id: string; mentions: number; trials: number }[];
   }[];
 };
+
 export type Question = {
   question: { categories: string[] };
   week_start: string;
@@ -21,7 +23,9 @@ export type Question = {
     entities: { id: string; rank: number; role: string }[];
   }[];
 };
+
 export class Missing extends Error {}
+
 export function prepare(matrices: Matrix[], results: Question[]): Quiz {
   const week = matrices[0]?.window.to_week;
   const services = matrices[0]?.surfaces;
@@ -32,12 +36,14 @@ export function prepare(matrices: Matrix[], results: Question[]): Quiz {
     matrices.length !== topics.length
   )
     throw new Missing();
+
+  const weekQuestions = results.filter((q) => q.week_start === week);
+  const questionCount = weekQuestions.length;
+
   const choices = matrices.map((matrix, i) => {
     const key = topics[i][0];
-    const answers = results
-      .filter(
-        (q) => q.week_start === week && q.question.categories.includes(key),
-      )
+    const answers = weekQuestions
+      .filter((q) => q.question.categories.includes(key))
       .flatMap((q) => q.responses);
     const rows = matrix.rows.filter(
       (r) => r.rank >= 1 && r.rank <= 10 && r.name && r.slug,
@@ -49,6 +55,7 @@ export function prepare(matrices: Matrix[], results: Question[]): Quiz {
       !answers.length
     )
       throw new Missing();
+
     const byService = services.map(({ model_id }) => {
       const valid = answers.filter(
         (a) => a.model_id === model_id && a.status === "ok",
@@ -78,16 +85,35 @@ export function prepare(matrices: Matrix[], results: Question[]): Quiz {
         ),
       );
     });
-    const items = rows
-      .slice(0, 4)
-      .map(({ name, slug, rank }, j) => ({
-        name,
-        slug,
-        rank,
-        affinity: byService.map((s) => s[j]),
-      }));
+
+    const totalMentionsOf = (row: Matrix["rows"][number]) =>
+      services.reduce((sum, { model_id }) => {
+        const cell = row.cells.find((c) => c.model_id === model_id);
+        return sum + (cell && Number.isFinite(cell.mentions) ? cell.mentions : 0);
+      }, 0);
+
+    const topRow = rows.find((r) => r.rank === 1) || rows[0];
+    const topName = topRow.name;
+    const topMentions = Math.round(totalMentionsOf(topRow));
+
+    const items = rows.slice(0, 4).map((row, j) => ({
+      name: row.name,
+      slug: row.slug,
+      rank: row.rank,
+      affinity: byService.map((s) => s[j]),
+      mentions: Math.round(totalMentionsOf(row)),
+      topName,
+      topMentions,
+    }));
+
     // 순위 순서를 숨기되 서버와 브라우저에 같은 순서로 제공한다.
     return items.map((_, j) => items[(3 * j + i + 1) % 4]);
   });
-  return { week, models: services.map((s) => s.name), choices };
+
+  return {
+    week,
+    models: services.map((s) => s.name),
+    choices,
+    questionCount,
+  };
 }

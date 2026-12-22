@@ -6,6 +6,7 @@ import {
   priorWeek,
   score,
   sunday,
+  tierOf,
   topics,
   unpack,
   weekName,
@@ -46,18 +47,24 @@ function fixture() {
   }));
   return { matrices, questions };
 }
+
 function perfect(): Receipt {
   return {
     week: "2026-12-20",
     models: ["가", "나", "다", "라", "마", "바"],
+    questionCount: 42,
     picks: topics.map(([slug, name]) => ({
       slug,
       name,
       rank: 1,
       affinity: [100, 100, 100, 100, 100, 100],
+      mentions: 24,
+      topName: name,
+      topMentions: 24,
     })),
   };
 }
+
 test("한국 자정과 주차 경계", () => {
   assert.equal(sunday(new Date("2026-12-19T14:59:59Z")), "2026-12-13");
   assert.equal(sunday(new Date("2026-12-19T15:00:00Z")), "2026-12-20");
@@ -65,6 +72,7 @@ test("한국 자정과 주차 경계", () => {
   assert.equal(weekName("2026-12-20"), "2026-52주");
   assert.equal(weekName("2025-12-28"), "2026-01주");
 });
+
 test("일요일과 월요일 모두 다음 월요일 오전 9시 한국 시간", () => {
   for (const [date, stamp] of [
     ["2026-12-20", "20261221"],
@@ -78,24 +86,40 @@ test("일요일과 월요일 모두 다음 월요일 오전 9시 한국 시간",
     );
   }
 });
-test("선택된 순위와 실제 1순위 응답에 따라 일치도가 달라짐", () => {
+
+test("선택된 순위·실제 언급 건수·1위 격차·질문 수가 정확히 계산됨", () => {
   const { matrices, questions } = fixture();
   const data = prepare(matrices, questions);
+  assert.equal(data.questionCount, 7);
   const picks = data.choices.map(
     (options) => options.find((p) => p.rank === 1)!,
   );
   assert.deepEqual(picks[0].affinity, [70, 100, 100, 100, 100, 100]);
+  assert.equal(picks[0].mentions, 24);
+  assert.equal(picks[0].topMentions, 24);
+  assert.equal(picks[0].topName, "선택1");
+
   const result = score({ ...data, picks });
   assert.equal(result.total, 97);
+  assert.equal(result.title, "AI가 당신을 베꼈습니다");
   assert.equal(result.last.name, "모델0");
   assert.equal(result.best.value, 100);
-  const second = score({
-    ...data,
-    picks: data.choices.map((opts) => opts.find((p) => p.rank === 2)!),
-  });
-  assert.equal(second.best.name, "모델0");
-  assert.ok(second.total < result.total);
+
+  const fourth = data.choices.map(
+    (opts) => opts.find((p) => p.rank === 4)!,
+  );
+  assert.equal(fourth[0].mentions, 6);
+  assert.equal(fourth[0].topMentions, 24);
+  const lowResult = score({ ...data, picks: fourth });
+  assert.equal(lowResult.title, "AI가 아직 못 따라온 최강자");
 });
+
+test("3단 결과 티어 문구가 최종 확정 카피와 일치함", () => {
+  assert.equal(tierOf(90).title, "AI가 당신을 베꼈습니다");
+  assert.equal(tierOf(70).title, "AI가 슬쩍 참고하는 사람");
+  assert.equal(tierOf(45).title, "AI가 아직 못 따라온 최강자");
+});
+
 test("실제 언급 횟수 변동 및 첫 추천이 없을 때 처리", () => {
   const { matrices, questions } = fixture();
   questions[0].responses[0].entities = [];
@@ -103,17 +127,34 @@ test("실제 언급 횟수 변동 및 첫 추천이 없을 때 처리", () => {
   const data = prepare(matrices, questions);
   assert.equal(data.choices[0].find((p) => p.rank === 1)?.affinity[0], 33);
 });
+
 test("빈 데이터나 다른 주차를 혼합하지 않음", () => {
   const { matrices, questions } = fixture();
   assert.throws(() => prepare(matrices, []), Missing);
   matrices[2].window.to_week = "2026-12-13";
   assert.throws(() => prepare(matrices, questions), Missing);
 });
-test("일치 최댓값, 한글 공유 링크 보존", () => {
+
+test("v2 공유 링크 및 기존 v1 공유 링크 하위 호환성 보존", () => {
   const r = perfect();
   assert.equal(score(r).total, 100);
   assert.deepEqual(unpack(pack(r)), r);
+
+  // Legacy v1 receipt (no mentions/topName/topMentions)
+  const legacy: Receipt = {
+    week: "2026-12-20",
+    models: ["가", "나", "다", "라", "마", "바"],
+    picks: topics.map(([slug, name]) => ({
+      slug,
+      name,
+      rank: 2,
+      affinity: [80, 70, 75, 65, 70, 80],
+    })),
+  };
+  const encodedV1 = pack(legacy);
+  assert.deepEqual(unpack(encodedV1), legacy);
 });
+
 test("잘린 링크, 잘못된 경로, 범위를 벗어난 점수 거부", () => {
   assert.equal(unpack("!@#"), null);
   assert.equal(unpack("a".repeat(5001)), null);
@@ -123,4 +164,17 @@ test("잘린 링크, 잘못된 경로, 범위를 벗어난 점수 거부", () =>
   const s = perfect();
   s.picks[0].affinity[3] = 101;
   assert.equal(unpack(pack(s)), null);
+});
+
+test("16,384개 모든 선택 조합에서 점수와 티어가 안정적으로 산출됨", () => {
+  const { matrices, questions } = fixture();
+  const data = prepare(matrices, questions);
+  const seenTiers = new Set<string>();
+  for (let mask = 0; mask < 16384; mask++) {
+    const picks = data.choices.map((opts, i) => opts[(mask >> (i * 2)) & 3]);
+    const res = score({ week: data.week, models: data.models, picks });
+    assert.ok(res.total >= 0 && res.total <= 100);
+    seenTiers.add(res.level);
+  }
+  assert.equal(seenTiers.size, 3);
 });

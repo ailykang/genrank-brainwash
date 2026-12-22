@@ -2,49 +2,82 @@ import { source, topics, weekName } from "@/lib/quiz";
 
 export function Frame({
   week,
+  questionCount,
   children,
   report = false,
 }: {
   children: React.ReactNode;
   week?: string;
+  questionCount?: number;
   report?: boolean;
 }) {
+  const wk = week ? weekName(week) : "이번 주";
   return (
     <main>
       <header>
         <a href="/" className="brand">
-          <img src="/icon.svg" width="31" height="31" alt="" /> 취향연구소
+          <img src="/icon.svg" width="28" height="28" alt="" /> AI 세뇌 테스트
         </a>
-        <span className="edition">
-          {week ? (
-            <time dateTime={week}>{weekName(week)} 측정</time>
-          ) : (
-            "주간 취향 테스트"
-          )}
-        </span>
+        <div className="headerRight">
+          <span className="edition">
+            {week ? (
+              <time dateTime={week}>{wk} 실측</time>
+            ) : (
+              "주간 실데이터 테스트"
+            )}
+          </span>
+          <a
+            href={source}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sourceBadge"
+          >
+            출처: GenRank.com ↗
+          </a>
+        </div>
       </header>
+
       <div className={"layout" + (report ? " report" : "")}>
         <section className="intro">
           <div>
             <div className="eyebrow">
-              취향 실험 <i /> 제 01 호
+              HUMAN VS AI <i /> {wk}
             </div>
-            <h1>AI 세뇌 테스트</h1>
-            <p>당신의 취향, AI와 얼마나 닮았나요?</p>
+            <h1>
+              나는 완벽한 AI일까,
+              <br />
+              AI도 못 읽는 최강자일까?
+            </h1>
+            <p className="lead">
+              이번 주 6개 AI(ChatGPT·Claude·Gemini·네이버 AI 등)의 실제 1위와
+              내 선택을 맞붙여 보는 테스트{" "}
+              <span className="leadMeta">
+                (GenRank.com {wk} 실데이터 기반)
+              </span>
+            </p>
+            <div className="metaRow" aria-label="데이터 집계 기준">
+              {typeof questionCount === "number" && questionCount > 0 && (
+                <span>질문 {questionCount}개</span>
+              )}
+              <span>분야 {topics.length}개</span>
+              <span>AI 6곳</span>
+              <a
+                href={source}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="metaLink"
+              >
+                출처: GenRank.com ↗
+              </a>
+            </div>
           </div>
-          <img
-            src="/robot.svg"
-            className="robot"
-            width="364"
-            height="286"
-            alt=""
-          />
         </section>
         <section className="stage">{children}</section>
       </div>
+
       <footer>
-        <a href={source} target="_blank" rel="noreferrer">
-          출처: GenRank.com ↗
+        <a href={source} target="_blank" rel="noopener noreferrer">
+          출처: GenRank.com ↗ · {wk} 한국 지수
         </a>
         <details>
           <summary>분야별로 시작하기</summary>
@@ -60,6 +93,7 @@ export function Frame({
     </main>
   );
 }
+
 export function Notice({ text }: { text: string }) {
   return (
     <Frame>
@@ -72,6 +106,7 @@ export function Notice({ text }: { text: string }) {
     </Frame>
   );
 }
+
 export function Barcode() {
   return (
     <svg

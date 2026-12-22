@@ -29,7 +29,7 @@ try {
     for (let i = 0; i < 50; i++) {
       if (server.exitCode !== null) throw Error("서버 시작 실패");
       if (
-        await fetch(url + "/robot.svg")
+        await fetch(url + "/icon.svg")
           .then((r) => r.ok)
           .catch(() => false)
       )
@@ -51,6 +51,7 @@ try {
   const page = await context.newPage();
   const problems = [];
   page.on("pageerror", (e) => problems.push(e.message.slice(0, 160)));
+
   const response = await page.goto(url, {
     waitUntil: "domcontentloaded",
     timeout: 70000,
@@ -68,28 +69,33 @@ try {
     !html.includes("grk_"),
   );
   assert.ok(html.includes("오늘 점심") && !/noindex|grk_/i.test(html));
-  await page.locator(".option").first().waitFor({ timeout: 15000 });
+  assert.ok(!html.includes("이번 주 취향 테스트 준비 중"));
+
   async function capture(name) {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: out + "/" + name + ".png", fullPage: true });
   }
   async function fits() {
-    assert.ok(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+    const ok = await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
     );
+    assert.ok(ok, "가로 넘침 발생");
   }
+
+  // 1. 스플릿 헬멧 인트로 닫힘 상태 390x844 확인 및 캡처
+  await page.locator(".helmetButton").waitFor({ timeout: 15000 });
+  await fits();
+  await capture("mobile-intro");
+
+  // 2. 헬멧 열기 클릭 → 좌/우 갈라짐 + 설문지 노출 + 가로 넘침 0 확인
+  await page.locator(".helmetButton").click();
+  await delay(500);
+  await fits();
+  await page.locator(".option").first().waitFor({ timeout: 10000 });
   await capture("mobile");
+
   const week = await page.locator(".edition").innerText();
-  console.log(
-    week,
-    "첫 화면 보기 하단",
-    await page
-      .locator(".option")
-      .last()
-      .evaluate((e) => e.getBoundingClientRect().bottom),
-  );
+  console.log("주차 배지:", week);
 
   for (let i = 0; i < 7; i++) {
     const answers = page.locator(".option");
@@ -98,7 +104,7 @@ try {
     if (i === 1) {
       await page.locator(".back").click();
       assert.equal(
-        await page.locator("h2").innerText(),
+        await page.locator(".quiz h2").innerText(),
         "오늘 점심, 어디서 먹을까요?",
       );
       await answers.nth(1).click();
@@ -108,16 +114,34 @@ try {
   await page.locator(".history").filter({ hasText: "%" }).waitFor();
   await fits();
   await capture("receipt");
+
   const currentWeek = await page.locator("time").getAttribute("datetime");
   const weekBefore = new Date(Date.parse(currentWeek) - 604800000)
     .toISOString()
     .slice(0, 10);
   const receipt = await page.locator(".verdict").innerText();
   console.log(
-    receipt.replaceAll("\n", " "),
+    "결과:",
+    receipt.replaceAll("\n", " | "),
+    "|",
     await page.locator(".history").innerText(),
   );
+
+  // 7개 문항별 카테고리 + 브랜드 직링크(14개) + 언급 건수 격차 확인
   assert.equal(await page.locator(".items a").count(), 14);
+  assert.equal(await page.locator(".itemGap").count(), 7);
+  const itemLinks = await page
+    .locator(".items a")
+    .evaluateAll((ns) => ns.map((n) => n.href));
+  // 실접속 시 GenRank.com 직링크 샘플 200 OK 확인
+  if (live) {
+    for (const sampleHref of [itemLinks[0], itemLinks[1], itemLinks[12], itemLinks[13]]) {
+      const r = await context.request.get(sampleHref);
+      assert.equal(r.status(), 200, "직링크 오류: " + sampleHref);
+    }
+    console.log("GenRank.com 직링크 샘플 4건 200 OK");
+  }
+
   for (const [button, ext] of [
     ["이미지 저장", "png"],
     ["캘린더에 추가", "ics"],
@@ -133,11 +157,15 @@ try {
     } else assert.ok(bytes.toString().includes("DTSTART:"));
     console.log(ext, bytes.length);
   }
+
+  // 지난주 기록 비교 + 링크 복사/복원 확인
   await page.evaluate(
     (old) => localStorage.setItem("taste.v1." + old, "63"),
     weekBefore,
   );
   await page.goto(url);
+  await page.locator(".helmetButton").click();
+  await delay(400);
   for (const i of [1, 2, 3, 1, 2, 0, 3])
     await page.locator(".option").nth(i).click();
   await page
@@ -145,8 +173,9 @@ try {
     .filter({ hasText: "지난주 63%" })
     .waitFor({ timeout: 5000 });
   console.log("지난주 비교 확인");
+
   await page.getByText("링크 복사").click();
-  await page.getByText("영수증 링크를 복사했어요.").waitFor();
+  await page.getByText("결과 링크를 복사했어요.").waitFor();
   const share = await page.evaluate(() => navigator.clipboard.readText());
   assert.ok(share.startsWith(url + "/?r="));
   await page.evaluate(() => localStorage.clear());
@@ -154,16 +183,21 @@ try {
   assert.equal(await page.locator(".verdict").innerText(), receipt);
   assert.equal(await page.evaluate(() => localStorage.length), 0);
   console.log("공유 복원 및 기록 분리 통과", share.length);
+
   await page.goto(url + "/?r=broken");
   await page.getByText("영수증 링크가 잘렸거나", { exact: false }).waitFor();
+
+  // 데스크톱 1440x960 확인
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto(url);
-  await page.locator(".option").first().waitFor();
+  await page.locator(".helmetButton").waitFor();
   await fits();
   await capture("desktop");
+
   const links = await page
     .locator("footer nav a")
     .evaluateAll((ns) => ns.map((n) => n.href));
+
   if (!live) {
     await fs.mkdir("public/og", { recursive: true });
     const items = await page
@@ -178,20 +212,21 @@ try {
     await page.setViewportSize({ width: 1200, height: 630 });
     await page.addStyleTag({
       content: `
-   main{width:1200px;padding:45px 70px}
-   .stage,footer,.edition{display:none}
-   header{padding:0 0 26px}
-   .brand{font-size:29px}
-   .layout{display:block;padding:0}
-   .intro{display:flex;align-items:center;height:466px;justify-content:space-between}
-   .eyebrow{font-size:26px}
-   .robot{width:430px;margin:6px 0 0}
-   h1{font-size:92px;margin:20px 0}
-   .intro p{font-size:31px}
-  `,
+        main{width:1200px;padding:42px 68px;min-height:630px}
+        footer,.headerRight{display:none}
+        header{padding:0 0 20px}
+        .brand{font-size:24px}
+        .layout{grid-template-columns:1.25fr 0.75fr;padding:28px 0 0;gap:36px}
+        .helmetCta{display:none}
+        .helmetStage{height:380px}
+        .helmetGate{padding:10px}
+        .helmetSplit{width:300px}
+        h1{font-size:52px;margin:14px 0}
+        .lead{font-size:19px}
+      `,
     });
     for (const [key, name] of [
-      ["main", "일곱 번의 선택, 나의 AI 동조율"],
+      ["main", "HUMAN VS AI · 이번 주 실측"],
       ...items,
     ]) {
       await page
@@ -201,6 +236,7 @@ try {
       await page.screenshot({ path: "public/og/" + key + ".png" });
     }
   }
+
   const titles = new Set();
   for (const link of links) {
     const res = await page.goto(link);
