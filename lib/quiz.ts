@@ -19,6 +19,7 @@ export type Choice = {
   topName?: string;
   topMentions?: number;
   unknown?: boolean;
+  previousRank?: number;
 };
 
 export type Quiz = {
@@ -165,6 +166,7 @@ export function pack(r: Receipt) {
           p.mentions ?? 0,
           p.topName ?? p.name,
           p.topMentions ?? p.mentions ?? 0,
+          ...(p.previousRank ? [p.previousRank] : []),
         ]),
         r.questionCount ?? 0,
       ]
@@ -239,6 +241,8 @@ export function unpack(input: string): Receipt | null {
           !validCount(topMentions)
         )
           throw Error();
+        const prev = entry[7];
+        if(prev !== undefined && (!validCount(prev) || !prev || isUnknownV2)) throw Error();
         return isUnknownV2
           ? {
               name,
@@ -250,7 +254,7 @@ export function unpack(input: string): Receipt | null {
               topMentions,
               unknown: true,
             }
-          : { name, slug, rank, affinity, mentions, topName, topMentions };
+          : { name, slug, rank, affinity, mentions, topName, topMentions, ...(prev ? {previousRank:prev} : {}) };
       }
       return { name, slug, rank, affinity };
     });

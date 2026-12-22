@@ -1,7 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { prepare, Missing, type Matrix, type Question } from "./prepare";
-import { topics, sunday, type Choice, type Quiz } from "./quiz";
+import { prepare, Missing, type Edition, type Matrix, type Question } from "./prepare";
+import { topics, sunday, type Quiz } from "./quiz";
 
 async function get<T>(path: string): Promise<T> {
   const token = process.env.GENRANK_API_KEY;
@@ -16,161 +16,10 @@ async function get<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-const normalizeName = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFKC")
-    .replace(/[\s·\-_.'"`()\[\]{}&/]+/g, "");
-
-const extendedMatrix = unstable_cache(
-  async (week: string, categoryKey: string) => {
-    if (!week) throw new Missing();
-    return get<Matrix>(
-      "categories/" + encodeURIComponent(categoryKey) + "/matrix?language=ko&limit=50",
-    );
-  },
-  ["category-matrix-50-v1"],
-  { revalidate: 21600 },
-);
-
-type SearchEntity = {
-  id: string;
-  name: string;
-  slug: string;
-  aliases?: string[];
-  categories?: { key: string }[];
-};
-
-type EntityOverview = {
-  entity: { name: string; slug: string };
-  categories?: { key: string; rank: number; mentions_4w?: number }[];
-};
-
-export async function lookupCustomChoice(
-  categoryKey: string,
-  rawQuery: string,
-): Promise<{ found: boolean; choice: Choice }> {
-  const query = rawQuery.trim();
-  const normQ = normalizeName(query);
-  const week = sunday(new Date());
-  const matrix = await extendedMatrix(week, categoryKey);
-  const services = matrix.surfaces ?? [];
-
-  const totalMentionsOf = (row: Matrix["rows"][number]) =>
-    services.reduce((sum, { model_id }) => {
-      const cell = row.cells.find((c) => c.model_id === model_id);
-      return sum + (cell && Number.isFinite(cell.mentions) ? cell.mentions : 0);
-    }, 0);
-
-  const topRow = matrix.rows.find((r) => r.rank === 1) || matrix.rows[0];
-  const topName = topRow?.name ?? "";
-  const topMentions = topRow ? Math.round(totalMentionsOf(topRow)) : 0;
-
-  // 1) 현재 카테고리 상위 50 매트릭스에서 정확/정규화 일치 검색
-  const matrixHit = matrix.rows.find(
-    (r) =>
-      normalizeName(r.name) === normQ ||
-      normalizeName(r.slug) === normQ ||
-      normalizeName(r.slug.replace(/-\d+$/, "")) === normQ,
-  );
-  if (matrixHit) {
-    const mentions = Math.round(totalMentionsOf(matrixHit));
-    const maxByModel = services.map(({ model_id }) => {
-      let bestRate = 0;
-      for (const r of matrix.rows) {
-        const cell = r.cells.find((c) => c.model_id === model_id);
-        if (cell && cell.trials > 0) {
-          bestRate = Math.max(bestRate, cell.mentions / cell.trials);
-        }
-      }
-      return bestRate;
-    });
-    const affinity = services.map(({ model_id }, idx) => {
-      const cell = matrixHit.cells.find((c) => c.model_id === model_id);
-      const rate = cell && cell.trials > 0 ? cell.mentions / cell.trials : 0;
-      const denom = maxByModel[idx];
-      return denom > 0 ? Math.min(100, Math.round((rate / denom) * 100)) : 0;
-    });
-    return {
-      found: true,
-      choice: {
-        name: matrixHit.name,
-        slug: matrixHit.slug,
-        rank: matrixHit.rank,
-        affinity: affinity.length === 6 ? affinity : [0, 0, 0, 0, 0, 0],
-        mentions,
-        topName,
-        topMentions,
-      },
-    };
-  }
-
-  // 2) GenRank 공식 엔티티 검색 API (GET /entities/search)
-  const searchRes = await get<{ entities?: SearchEntity[] }>(
-    "entities/search?language=ko&q=" + encodeURIComponent(query),
-  );
-  const candidates = searchRes.entities ?? [];
-  const exact =
-    candidates.find(
-      (e) =>
-        normalizeName(e.name) === normQ ||
-        normalizeName(e.slug) === normQ ||
-        e.aliases?.some((a) => normalizeName(a) === normQ),
-    ) ||
-    candidates.find(
-      (e) =>
-        e.categories?.some((c) => c.key === categoryKey) &&
-        (normalizeName(e.name).includes(normQ) ||
-          normQ.includes(normalizeName(e.name))),
-    );
-
-  if (exact && /^[\p{L}\p{N}_.-]+$/u.test(exact.id) && exact.id !== "." && exact.id !== "..") {
-    const overview = await get<EntityOverview>(
-      "entities/" + encodeURIComponent(exact.id) + "/overview?language=ko",
-    );
-    const catInfo =
-      overview.categories?.find((c) => c.key === categoryKey) ||
-      overview.categories?.[0];
-    const mentions = Math.max(0, Math.round(catInfo?.mentions_4w ?? 0));
-    const rank =
-      catInfo && Number.isInteger(catInfo.rank) && catInfo.rank >= 1
-        ? catInfo.rank
-        : 0;
-    if (rank >= 1 && mentions > 0) {
-      const ratio =
-        topMentions > 0
-          ? Math.min(100, Math.round((mentions / topMentions) * 100))
-          : 0;
-      return {
-        found: true,
-        choice: {
-          name: overview.entity.name || exact.name,
-          slug: overview.entity.slug || exact.slug,
-          rank,
-          affinity: [ratio, ratio, ratio, ratio, ratio, ratio],
-          mentions,
-          topName,
-          topMentions,
-        },
-      };
-    }
-  }
-
-  // 3) DB에 없거나 언급 0건 → AI 6곳이 아예 모르는 1% 취향!
-  return {
-    found: false,
-    choice: {
-      name: query,
-      slug: "",
-      rank: 0,
-      affinity: [0, 0, 0, 0, 0, 0],
-      mentions: 0,
-      topName,
-      topMentions,
-      unknown: true,
-    },
-  };
-}
+const ranks=unstable_cache(
+  async (k:string,w:string)=>get<Edition>("categories/"+encodeURIComponent(k)+
+    "/rankings?language=ko&limit=10&week="+encodeURIComponent(w)),
+  ["rank-by-week"],{revalidate:604800});
 type Index = {
   questions: { slug: string; status: string; region_id: string | null }[];
 };
@@ -213,9 +62,20 @@ const snapshot = unstable_cache(
       );
       results.push(...data.results);
     }
-    return prepare(matrices, results);
+    const w=matrices[0]?.window.to_week;
+    if(!w) throw new Missing();
+    const editions:(Edition|null)[]=[];
+    for(const [key] of topics){
+      try{ editions.push(await ranks(key,w)); }
+      catch(e){
+        editions.push(null);
+        console.warn("지난주 순위 조회 실패",key);
+        if(e instanceof Error && (e.message==="quota" || e.name==="TimeoutError")) break;
+      }
+    }
+    return prepare(matrices,results,editions);
   },
-  ["quiz-v2"],
+  ["quiz-v3"],
   { revalidate: 21600 },
 );
 let pending: { key: string; promise: Promise<Quiz> } | undefined;

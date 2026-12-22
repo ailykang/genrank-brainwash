@@ -7,7 +7,9 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const live = process.argv[2];
 const url = live || "http://127.0.0.1:3417";
-const out = live ? ".artifacts/live" : "docs";
+const out=live?".artifacts/live":".artifacts/local";
+const og="public/og/main.png", original=await fs.readFile(og);
+assert.equal(original.length,525249);
 await fs.mkdir(out, { recursive: true });
 await fs.mkdir(".artifacts", { recursive: true });
 let server, browser;
@@ -29,7 +31,7 @@ try {
     for (let i = 0; i < 50; i++) {
       if (server.exitCode !== null) throw Error("서버 시작 실패");
       if (
-        await fetch(url + "/icon.svg")
+        await fetch(url + "/icon.png")
           .then((r) => r.ok)
           .catch(() => false)
       )
@@ -73,6 +75,8 @@ try {
   assert.ok(html.includes("AI 취향 판독기"), "새 서비스명 누락");
   assert.ok(!html.includes("세뇌"), "옛 명칭(세뇌) 잔존");
 
+  assert.ok(!html.includes("실데이터를 불러오는 중")&&!html.includes("동조율 카드"));
+  assert.equal((html.match(/class="leaders"[\s\S]*?<\/details>/)?.[0].match(/<a /g)||[]).length,7);
   async function capture(name, fullPage = true) {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: out + "/" + name + ".png", fullPage });
@@ -110,11 +114,16 @@ try {
   const btnBox = await page.locator(".helmetButton").boundingBox();
   assert.ok(btnBox && btnBox.y + btnBox.height <= 844, "열기 힌트 버튼이 첫 화면 아래로 벗어남");
   await fits();
+  const skip=await page.getByRole("button",{name:"건너뛰기"}).boundingBox();
+  assert.ok(skip && btnBox.y+btnBox.height<=skip.y);
   await capture("mobile-intro", false);
 
   // 2. 헬멧 터치 → 좌(-100%)/우(+100%) 갈라짐 + 본문/1번 문항 포커스 + 가로 넘침 0 확인
   await page.locator(".helmetButton").click();
-  await delay(850);
+  await delay(2200);
+  await page.locator(".helmetCurtain").waitFor({state:"hidden"});
+  assert.ok(await page.locator(".brand").evaluate(b=>b.clientHeight<=33));
+  assert.ok(await page.locator(".brand img").evaluate(img=>img.naturalWidth>0));
   await fits();
   await page.locator(".option").first().waitFor({ timeout: 10000 });
   const focusedQ1 = await page.evaluate(() =>
@@ -133,7 +142,7 @@ try {
   for (let i = 0; i < 7; i++) {
     const answers = page.locator(".option:not(.customToggle)");
     assert.equal(await answers.count(), 4);
-    assert.equal(await page.locator(".customToggle").count(), 1);
+    assert.equal(await page.locator(".customToggle").count(), 0);
     assert.equal(
       await page.locator(".progress").getAttribute("aria-valuenow"),
       String(i + 1),
@@ -160,6 +169,9 @@ try {
   assert.equal(await page.locator("#other-topics .topicChip").count(), 7);
   await capture("receipt");
 
+  const facts=await page.locator(".trend").allInnerTexts();
+  assert.equal(facts.length,7);
+  console.log("전주 비교",facts.filter(x=>x.includes("→")).length);
   const currentWeek = await page.locator("time").getAttribute("datetime");
   const weekBefore = new Date(Date.parse(currentWeek) - 604800000)
     .toISOString()
@@ -194,6 +206,13 @@ try {
     );
     assert.equal(link.target, "_blank");
     assert.equal(link.rel, "noopener noreferrer");
+    if(live){
+      const res=await context.request.get(link.href,{timeout:20000});
+      console.log(res.status(),link.href);
+      assert.equal(res.status(),200);
+      assert.equal(new URL(res.url()).hostname,"www.genrank.com");
+      await res.dispose();
+    }
   }
   console.log("GenRank.com 직링크 14건(카테고리 7 + 브랜드 7) URL/보안속성 검증 통과");
 
@@ -219,8 +238,7 @@ try {
     weekBefore,
   );
   await page.goto(url);
-  await page.locator(".helmetButton").click();
-  await delay(400);
+  await page.getByRole("button",{name:"건너뛰기"}).click();
   for (const i of [1, 2, 3, 1, 2, 0, 3])
     await page.locator(".option").nth(i).click();
   await page
@@ -236,36 +254,12 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.goto(share);
   assert.equal(await page.locator(".verdict").innerText(), receipt);
+  assert.deepEqual(await page.locator(".trend").allInnerTexts(),facts);
   assert.equal(await page.evaluate(() => localStorage.length), 0);
   console.log("공유 복원 및 기록 분리 통과", share.length);
 
   await page.goto(url + "/?r=broken");
   await page.getByText("영수증 링크가 잘렸거나", { exact: false }).waitFor();
-
-  // 직접 입력(0건 미등재 브랜드) 실제 API 조회 및 "AI 6곳이 아예 모르는 1% 취향!" 검증
-  await page.goto(url + "/quiz/services-restaurant-brands");
-  await page.locator(".customToggle").click();
-  await page.locator(".customInput").fill("우주최강미등재맛집999");
-  await page.locator(".customSubmit").click();
-  await page
-    .locator(".progress")
-    .filter({ has: page.locator("i.on") })
-    .waitFor();
-  await page.waitForFunction(
-    () =>
-      document.querySelector(".progress")?.getAttribute("aria-valuenow") === "2",
-    undefined,
-    { timeout: 20000 },
-  );
-  for (let i = 1; i < 7; i++) {
-    await page.locator(".option:not(.customToggle)").first().click();
-  }
-  await page
-    .locator(".rareGap")
-    .filter({ hasText: "AI 6곳이 아예 모르는 1% 취향!" })
-    .waitFor({ timeout: 10000 });
-  await fits();
-  console.log("직접 입력 0건 케이스 통과: AI 6곳이 아예 모르는 1% 취향!");
 
   // 데스크톱 1440x960 확인 (헬멧 열림 후 두 단 구성 캡처)
   await page.setViewportSize({ width: 1440, height: 960 });
@@ -273,7 +267,10 @@ try {
   await page.locator(".helmetButton").waitFor();
   await fits();
   await page.locator(".helmetButton").click();
-  await delay(850);
+  await delay(2200);
+  await page.locator(".helmetCurtain").waitFor({state:"hidden"});
+  assert.ok(await page.locator(".brand").evaluate(b=>b.clientHeight<=33));
+  assert.ok(await page.locator(".brand img").evaluate(img=>img.naturalWidth>0));
   await fits();
   await capture("desktop", true);
 
@@ -281,45 +278,7 @@ try {
     .locator("footer nav a")
     .evaluateAll((ns) => ns.map((n) => n.href));
 
-  if (!live) {
-    await fs.mkdir("public/og", { recursive: true });
-    const items = await page
-      .locator("footer nav a")
-      .evaluateAll((nodes) =>
-        nodes.map((n) => [
-          n.href.split("/").pop(),
-          n.textContent.trim() + " 편",
-        ]),
-      );
-    assert.equal(new Set(items.map(([, name]) => name)).size, 7);
-    await page.setViewportSize({ width: 1200, height: 630 });
-    await page.addStyleTag({
-      content: `
-        main{width:1200px;padding:38px 64px;min-height:630px}
-        footer,.headerRight,.helmetCurtain{display:none!important}
-        header{padding:0 0 18px}
-        .brand{font-size:24px}
-        .layout{grid-template-columns:1.15fr 0.85fr;padding:22px 0 0;gap:36px}
-        h1{font-size:48px;margin:12px 0}
-        .lead{font-size:18px}
-        .ticket{padding:22px 22px 16px}
-        .quiz h2{margin:16px 0 14px;font-size:23px}
-        .option{min-height:50px;padding:8px 12px;font-size:15px}
-        .tear{display:none}
-      `,
-    });
-    for (const [key, name] of [
-      ["main", "AI 취향 판독기 · 이번 주 실측"],
-      ...items,
-    ]) {
-      await page
-        .locator(".eyebrow")
-        .evaluate((e, v) => (e.textContent = v), name);
-      await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: "public/og/" + key + ".png" });
-    }
-  }
-
+  assert.deepEqual(await fs.readFile(og),original);
   const titles = new Set();
   for (const link of links) {
     const res = await page.goto(link);

@@ -13,6 +13,7 @@ import {
   type Receipt,
 } from "@/lib/quiz";
 import { Frame, Barcode } from "./frame";
+import { Dust } from "./motion";
 import { SplitHelmet } from "./split-helmet";
 
 const historyKey = (week: string) => "taste.v1." + week;
@@ -27,21 +28,11 @@ export function Test({
   skipIntro?: boolean;
 }) {
   const [answers, setAnswers] = useState<Choice[]>([]);
-  const [customOpen, setCustomOpen] = useState(false);
-  const [customQuery, setCustomQuery] = useState("");
-  const [customBusy, setCustomBusy] = useState(false);
-  const [customError, setCustomError] = useState("");
   const n = answers.length;
   const index = (first + n) % topics.length;
-  const [categoryKey, name, prompt] = topics[index];
+  const [, name, prompt] = topics[index];
   const heading = useRef<HTMLHeadingElement>(null);
-  const customInput = useRef<HTMLInputElement>(null);
-
   useEffect(() => {
-    setCustomOpen(false);
-    setCustomQuery("");
-    setCustomError("");
-    setCustomBusy(false);
     if (n > 0) heading.current?.focus({ preventScroll: true });
   }, [n]);
 
@@ -49,35 +40,6 @@ export function Test({
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
     });
-  }
-
-  async function submitCustom(e: React.FormEvent) {
-    e.preventDefault();
-    const trimmed = customQuery.trim();
-    if (!trimmed || customBusy) return;
-    setCustomBusy(true);
-    setCustomError("");
-    try {
-      const res = await fetch("/api/lookup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category: categoryKey, query: trimmed }),
-      });
-      if (!res.ok) {
-        setCustomError(
-          res.status === 429
-            ? "잠시 후 다시 시도해 주세요."
-            : "조회에 실패했습니다. 다시 입력하거나 위 보기를 선택해 주세요.",
-        );
-        return;
-      }
-      const data = (await res.json()) as { found: boolean; choice: Choice };
-      setAnswers((prev) => prev.concat(data.choice));
-    } catch {
-      setCustomError("네트워크 오류로 조회할 수 없어요. 다시 시도해 주세요.");
-    } finally {
-      setCustomBusy(false);
-    }
   }
 
   if (n === topics.length) {
@@ -96,11 +58,10 @@ export function Test({
     );
   }
 
-  const metaLine = `${weekName(quiz.week)} · 질문 ${quiz.questionCount}개 · 분야 7개 · AI 6곳`;
-  void metaLine;
+
 
   return (
-    <SplitHelmet
+    <><Dust/><SplitHelmet
       skip={skipIntro || first > 0 || n > 0}
       onOpen={focusFirstQuestion}
     >
@@ -136,7 +97,6 @@ export function Test({
                   type="button"
                   className="option"
                   key={choice.slug}
-                  disabled={customBusy}
                   onClick={() => setAnswers(answers.concat(choice))}
                 >
                   <b aria-hidden="true">{"ABCD"[i]}</b>
@@ -156,66 +116,6 @@ export function Test({
                   </svg>
                 </button>
               ))}
-
-              {!customOpen ? (
-                <button
-                  type="button"
-                  className="option customToggle"
-                  onClick={() => {
-                    setCustomOpen(true);
-                    requestAnimationFrame(() => customInput.current?.focus());
-                  }}
-                >
-                  <b aria-hidden="true">+</b>
-                  <span>이 중엔 없어요 · 직접 입력</span>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 20 20"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M7 4l6 6-6 6"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      fill="none"
-                    />
-                  </svg>
-                </button>
-              ) : (
-                <form className="customForm" onSubmit={submitCustom}>
-                  <label className="customLabel" htmlFor="custom-brand-input">
-                    원하는 {name} 브랜드를 직접 입력하면 GenRank 6개 AI
-                    실데이터에서 바로 조회합니다
-                  </label>
-                  <div className="customRow">
-                    <input
-                      id="custom-brand-input"
-                      ref={customInput}
-                      type="text"
-                      className="customInput"
-                      value={customQuery}
-                      onChange={(e) => setCustomQuery(e.target.value)}
-                      placeholder="예: 나만의 최애 브랜드 입력"
-                      maxLength={60}
-                      disabled={customBusy}
-                      required
-                    />
-                    <button
-                      type="submit"
-                      className="customSubmit"
-                      disabled={customBusy || !customQuery.trim()}
-                    >
-                      {customBusy ? "조회 중..." : "조회"}
-                    </button>
-                  </div>
-                  {customError && (
-                    <p className="customError" role="alert">
-                      {customError}
-                    </p>
-                  )}
-                </form>
-              )}
             </div>
           </div>
           <div className="tear">
@@ -230,8 +130,15 @@ export function Test({
             <Barcode />
           </div>
         </div>
+        <details className="leaders" style={{marginTop:16}}>
+          <summary>{weekName(quiz.week)} · 일곱 분야의 1위 보기</summary>
+          {quiz.choices.map((list,i)=><p key={i} style={{marginBlock:10}}>
+            <a href={source+"/c/"+topics[i][0]} target="_blank" rel="noopener noreferrer">
+              {topics[i][1]} 1위 · {list[0].topName} ↗
+            </a></p>)}
+        </details>
       </Frame>
-    </SplitHelmet>
+    </SplitHelmet></>
   );
 }
 
@@ -247,19 +154,11 @@ function download(blob: Blob, filename: string) {
 }
 
 function gapLabel(p: Choice) {
-  if (p.unknown || p.rank === 0) {
-    const leader =
-      p.topName && typeof p.topMentions === "number"
-        ? ` · 1위(${p.topName}) ${p.topMentions}건 vs 내 선택 0건`
-        : "";
-    return `AI 6곳이 아예 모르는 1% 취향!${leader}`;
-  }
+  if (p.unknown || !p.rank) return null;
   if (typeof p.mentions !== "number" || typeof p.topMentions !== "number") {
     return null;
   }
-  if (p.rank === 1) {
-    return `AI 1위 적중 · ${p.mentions}건 언급`;
-  }
+
   const leader = p.topName ? `1위(${p.topName})` : "1위";
   return `${leader} ${p.topMentions}건 vs 내 선택 ${p.mentions}건`;
 }
@@ -408,9 +307,12 @@ export function Report({
                       (p.rank === 1 ? " hit" : isUnknown ? " rare" : "")
                     }
                   >
-                    {isUnknown ? "0건" : p.rank + "위"}
+                    {isUnknown ? "기록" : p.rank + "위"}
                   </b>
                 </div>
+                {!isUnknown && <p className="itemGap trend">{p.previousRank ?
+                  "지난주 "+p.previousRank+"위 → 이번 주 "+p.rank+"위" :
+                  "이번 주 "+p.rank+"위 · 전주 비교 자료 없음"}</p>}
                 {gap && (
                   <p className={"itemGap" + (isUnknown ? " rareGap" : "")}>
                     {gap}

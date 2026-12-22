@@ -205,3 +205,19 @@ test("16,384개 모든 선택 조합에서 점수와 티어가 안정적으로 �
   }
   assert.equal(seenTiers.size, 3);
 });
+
+test("연속된 주의 같은 분야·항목만 비교하고 공유한다",()=>{
+ const {matrices,questions}=fixture();
+ const ed={category:matrices[0].category,week_start:"2026-12-20",previous_week:"2026-12-13",
+  rankings:[{id:"1",rank:1,previous_rank:3}]};
+ const first=(e:typeof ed)=>prepare(matrices,questions,[e]).choices[0].find(x=>x.rank===1)!;
+ const r=perfect();
+ r.picks[0]=first(ed);
+ assert.equal(r.picks[0].previousRank,3);
+ assert.deepEqual(unpack(pack(r)),r);
+ assert.equal(first({...ed,previous_week:"2026-12-06"}).previousRank,undefined);
+ assert.equal(first({...ed,category:matrices[1].category}).previousRank,undefined);
+ assert.equal(first({...ed,rankings:[]}).previousRank,undefined);
+ matrices[0].rows[0].rank=5;
+ assert.throws(()=>prepare(matrices,questions),Missing);
+});

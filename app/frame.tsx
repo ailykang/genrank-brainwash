@@ -16,7 +16,7 @@ export function Frame({
     <main>
       <header>
         <a href="/" className="brand">
-          <img src="/icon.svg" width="28" height="28" alt="" /> AI 취향 판독기
+          <img src="/icon.png" style={{width:28,height:28,objectFit:"cover",borderRadius:7}} width="28" height="28" alt="" /> AI 취향 판독기
         </a>
         <div className="headerRight">
           <span className="edition">
@@ -48,6 +48,7 @@ export function Frame({
               <br />
               아직 못 따라왔을까?
             </h1>
+            <p className="lead">출근길 음악부터 잠들기 전 영화까지, 하루의 일곱 장면.</p>
             <p className="lead">
               이번 주 6개 AI(ChatGPT·Claude·Gemini·네이버 AI 등)의 실제 1위와
               내 선택을 맞붙여 보는 테스트{" "}

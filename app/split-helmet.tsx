@@ -1,4 +1,5 @@
 "use client";
+import { Pulse } from "./motion";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -285,6 +286,7 @@ export function SplitHelmet({
           </p>
 
           {/* 중앙 분할선 */}
+          {opened && !done && <Pulse/>}
           <span className="helmetSeam" style={fadeStyle} aria-hidden="true" />
 
           {/* 하단 단일 투명 힌트/터치 트리거 (위·아래 잡텍스트 없음) */}

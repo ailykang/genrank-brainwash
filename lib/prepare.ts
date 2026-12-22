@@ -1,4 +1,4 @@
-import { topics, type Quiz } from "./quiz";
+import { priorWeek, topics, type Quiz } from "./quiz";
 
 type Model = { model_id: string; name: string };
 export type Matrix = {
@@ -26,7 +26,11 @@ export type Question = {
 
 export class Missing extends Error {}
 
-export function prepare(matrices: Matrix[], results: Question[]): Quiz {
+export type Edition = {
+ category:{key:string}; week_start:string; previous_week:string|null;
+ rankings:{id:string;rank:number;previous_rank:number|null}[];
+};
+export function prepare(matrices:Matrix[],results:Question[],editions:(Edition|null)[]=[]):Quiz {
   const week = matrices[0]?.window.to_week;
   const services = matrices[0]?.surfaces;
   if (
@@ -92,11 +96,20 @@ export function prepare(matrices: Matrix[], results: Question[]): Quiz {
         return sum + (cell && Number.isFinite(cell.mentions) ? cell.mentions : 0);
       }, 0);
 
-    const topRow = rows.find((r) => r.rank === 1) || rows[0];
+    const topRow = rows.find((r) => r.rank === 1);
+    if (!topRow) throw new Missing();
+    const ed=editions[i];
+    function prior(row: Matrix["rows"][number]){
+      if (!ed || ed.category?.key!==key || ed.week_start!==week ||
+          ed.previous_week!==priorWeek(week) || !Array.isArray(ed.rankings)) return {};
+      const n=ed.rankings.find(v=>v.id===row.id && v.rank===row.rank)?.previous_rank;
+      return typeof n==="number" && Number.isSafeInteger(n) && n>0 ? {previousRank:n} : {};
+    }
     const topName = topRow.name;
     const topMentions = Math.round(totalMentionsOf(topRow));
 
     const items = rows.slice(0, 4).map((row, j) => ({
+      ...prior(row),
       name: row.name,
       slug: row.slug,
       rank: row.rank,

@@ -82,7 +82,7 @@ export async function draw(receipt: Receipt): Promise<Blob> {
     text(topics[i][1], 48, y, 13, 600, silver, "left", 80);
     text(p.name, 134, y, 15, 700, chrome, "left", 286);
     text(
-      isUnknown ? "0건" : p.rank + "위",
+      isUnknown ? "기록" : p.rank + "위",
       492,
       y,
       15,
@@ -91,15 +91,12 @@ export async function draw(receipt: Receipt): Promise<Blob> {
       "right",
     );
     if (isUnknown) {
-      text("AI 6곳이 아예 모르는 1% 취향!", 134, y + 17, 11, 700, gold, "left", 358);
+      text("내 선택 기록", 134, y + 17, 11, 700, gold, "left", 358);
     } else if (
       typeof p.mentions === "number" &&
       typeof p.topMentions === "number"
     ) {
-      const gap =
-        p.rank === 1
-          ? "AI 1위 적중 · " + p.mentions + "건 언급"
-          : "1위 " + p.topMentions + "건 vs 내 선택 " + p.mentions + "건";
+      const gap = (p.previousRank ? "지난주 "+p.previousRank+"위 · " : "") + "1위 " + p.topMentions + "건 vs 내 선택 " + p.mentions + "건";
       text(gap, 134, y + 17, 11, 500, "#8B95A8", "left", 358);
     }
   });
